@@ -4023,6 +4023,7 @@ flowchart LR
 | Notifications              | System            | Self                                                            | 90 days                                                                              |
 | Reports                    | Members           | Reporter and moderators                                         | 2 years after resolution                                                             |
 | Audit log                  | System            | Admins                                                          | 3 years                                                                              |
+| Scheduled job history      | System            | Technical owners                                                | 30 days                                                                              |
 | Logs                       | Platform          | Technical owners                                                | Platform default retention (days)                                                    |
 
 **Security controls**

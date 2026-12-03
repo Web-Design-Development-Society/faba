@@ -19,13 +19,13 @@ The decisions behind the stack are in [docs/adr](../adr/README.md).
 
 These run in the database with pg_cron (ADR-006). Each one is in a migration, so the schedule is in the code.
 
-| Job                     | When (UTC)       | What it does                                                                                                                                                       |
-| ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `send-reminders`        | every 15 minutes | Writes in-app reminders for activities coming up.                                                                                                                  |
-| `top-up-series`         | 09:00 daily      | Adds upcoming dates to recurring activities.                                                                                                                       |
-| `purge-old-data`        | 10:30 daily      | Deletes notifications older than 90 days.                                                                                                                          |
-| `enforce-retention`     | 10:45 daily      | Deletes private details, reports and audit rows past their retention (see `docs/faba-design-document.md`, section 9.14). Each run is recorded in `retention_runs`. |
-| `compute-daily-metrics` | 11:15 daily      | Computes yesterday's board metrics. Groups under 10 are never stored.                                                                                              |
+| Job                     | When (UTC)       | What it does                                                                                                                                                                              |
+| ----------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `send-reminders`        | every 15 minutes | Writes in-app reminders for activities coming up.                                                                                                                                         |
+| `top-up-series`         | 09:00 daily      | Adds upcoming dates to recurring activities.                                                                                                                                              |
+| `purge-old-data`        | 10:30 daily      | Deletes notifications older than 90 days.                                                                                                                                                 |
+| `enforce-retention`     | 10:45 daily      | Deletes private details, reports, audit rows and scheduled job history past their retention (see `docs/faba-design-document.md`, section 9.14). Each run is recorded in `retention_runs`. |
+| `compute-daily-metrics` | 11:15 daily      | Computes yesterday's board metrics. Groups under 10 are never stored.                                                                                                                     |
 
 To see the jobs and their last runs, use the `cron.job` and `cron.job_run_details` tables in the Supabase SQL editor.
 
