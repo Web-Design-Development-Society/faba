@@ -17,7 +17,15 @@ test('Me shows how to add FABA to the home screen, on iPhone and on Android', as
   await card.getByRole('button', { name: 'On iPhone' }).click();
   const iphone = page.getByRole('dialog', { name: 'Add FABA on iPhone' });
   await expect(iphone.getByRole('listitem')).toHaveCount(5);
-  await expect(iphone.getByRole('listitem').nth(3)).toHaveText('Turn on Open as Web App.');
+  await expect(iphone.getByRole('listitem').nth(1)).toHaveText(
+    'Tap the menu button in the address bar (≡ on iOS 27, or ⋯ on iOS 26), then Share. ' +
+      'If your tabs are at the top or bottom, tap the Share button instead.'
+  );
+  await expect(iphone.getByRole('listitem').nth(2)).toHaveText(
+    "Tap Add to Home Screen. Don't see it? Tap View More first, or scroll down the list. " +
+      'Still not there? At the bottom of the list, tap Edit Actions and add it.'
+  );
+  await expect(iphone.getByRole('listitem').nth(3)).toHaveText('Make sure Open as Web App is on.');
   await expect(iphone.getByRole('link', { name: "Apple's steps" })).toHaveAttribute(
     'href',
     'https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios'
