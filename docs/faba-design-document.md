@@ -610,7 +610,7 @@ Every phase ends in a production release that is usable on its own. If funding o
 
 **Intentionally excluded:** native apps, payments, chat. These stay out unless the board explicitly re-scopes FABA.
 
-**User stories (candidates):** `NOTIF-19` to `NOTIF-21`, `ACT-12`, `MEDIA-01` to `MEDIA-04`, `UI-02` to `UI-37`, `GRP-06`, `LEAG-09`, `PRIV-01`, `PRIV-02`, `PERF-01`, `A11Y-01`, `OPS-02` to `OPS-05`.
+**User stories (candidates):** `NOTIF-19` to `NOTIF-21`, `ACT-12`, `MEDIA-01` to `MEDIA-04`, `UI-02` to `UI-37`, `GRP-06`, `LEAG-09`, `PRIV-01`, `PRIV-02`, `PERF-01`, `A11Y-01`, `OPS-02` to `OPS-05`, `INFO-02`.
 
 **Definition of done:** this is an ongoing phase. Review it each semester against the metrics and costs.
 
@@ -646,7 +646,7 @@ Every phase ends in a production release that is usable on its own. If funding o
 | Foundation             | FND-02 to FND-11 |                    |                             |                                    |                    |          |                                      |
 | Auth                   |                  | AUTH-01 to AUTH-05 |                             |                                    |                    |          |                                      |
 | Profiles               |                  | PROF-01 to PROF-05 |                             |                                    |                    |          |                                      |
-| Public pages           |                  | INFO-01            |                             |                                    |                    |          |                                      |
+| Public pages           |                  | INFO-01            |                             |                                    |                    |          | INFO-02                              |
 | Activities             |                  | ACT-01 to ACT-06   | ACT-07 to ACT-09, ACT-11    | ACT-10                             |                    |          | ACT-12                               |
 | RSVP                   |                  | RSVP-01 to RSVP-03 | RSVP-04 to RSVP-06, RSVP-08 | RSVP-07, RSVP-09                   |                    |          |                                      |
 | Search                 |                  |                    | SRCH-01 to SRCH-03          |                                    |                    |          |                                      |
@@ -3096,6 +3096,36 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
   - The Data API is public by design, so anyone with the publishable key can call `keep_awake()`. It reads and writes nothing, so that costs nothing.
   - If a project pauses anyway, an owner restores it from the Supabase dashboard. Until then, every page that reads data fails.
   - The ping can stay after production moves to Pro. It costs nothing.
+  - Size: S.
+
+#### INFO-02 · A Help page
+
+- **Role:** Member or visitor · **Priority:** Should · **Phase:** 6
+- **Story:** As a faculty member who's stuck, I want a Help link at the bottom of every page, so that I can read the FABA member guide or email someone who can help.
+- **Acceptance criteria:**
+  - **A Help link on every page:** the footer's links read **About · Privacy · Guidelines · Help**, with Help after Guidelines. Every page that uses the layout has it, signed in or not, the landing page included.
+  - **The Help page, at `/help`,** has:
+    - a sentence on what's there;
+    - **the member guide:** a link that says it's a PDF and how big it is, such as **FABA member guide (PDF, 6 MB)**;
+    - **email for more help:** a line saying to write if the guide doesn't answer the question, with a link to **alveyz@byui.edu** (`mailto:`, with the subject "FABA help"). The address is shown as text, so it can be copied on a computer with no mail app.
+  - **The guide opens over FABA, not in place of it:** its link opens in a new tab (`target="_blank"`). On a phone where FABA is on the home screen (UI-31), the PDF then has a way to close, and FABA is still there underneath.
+  - **Anyone can open Help,** signed in or not, since someone who can't sign in needs it most. Like About, it's prerendered (ADR-001), and `/help` joins the middleware's list of public pages.
+  - **FABA serves the guide:** the PDF is at `/help/faba-member-guide.pdf`, from `public/help/`. Anyone can download it, like the rest of `public/`. `docs/guides/scripts/build-pdf.mjs` writes it there instead of to `docs/guides/`, so there's only one copy, and `docs/guides/README.md` says so.
+  - **One place for the address:** `HELP_EMAIL` in `src/lib/contact.ts`, beside `BOARD_EMAIL`. The Help page reads it from there.
+  - **The guide points to Help:** its Quick answers "Still stuck?" box says to tap **Help** at the bottom of any page, or to email the same address, and the PDF is rebuilt.
+  - **Tests:**
+    - The footer has Help on a signed-out page (the landing page) and a signed-in one (Discover), and it goes to `/help`.
+    - Signed out, `/help` opens without a sign-in redirect.
+    - The guide link answers 200 with `application/pdf`.
+    - The email link is `mailto:alveyz@byui.edu?subject=FABA%20help`.
+    - The axe checks pass on `/help`.
+- **Dependencies:** INFO-01; the member guide in `docs/guides/`.
+- **Notes / edge cases:**
+  - **INFO-01 changes:** its first criterion lists the pages signed-out visitors can open. Help joins them.
+  - **Not the board's contact.** `BOARD_EMAIL` is for urgent safety concerns, hidden activities and paused accounts, and stays as the board chooses (FND-05). Help is for using the app.
+  - **The address is public.** Anyone can read it on `/help`, so it may get spam. If it does, a shared mailbox can take its place in `HELP_EMAIL`.
+  - **The guide is about 6 MB,** a lot on a phone's data plan. The link gives the size so nobody is surprised. If it needs to be smaller, the screenshots can be saved at a lower JPEG quality.
+  - **Anyone may read the guide.** Its pictures show made-up test members only (`docs/guides/README.md`).
   - Size: S.
 
 ### 6.10 Won't Have Yet
