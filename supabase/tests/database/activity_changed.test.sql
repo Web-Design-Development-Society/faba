@@ -5,6 +5,17 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 
 SELECT plan(9);
 
+-- A time a week from today in Rexburg, so the activity hasn't started whenever the test runs.
+CREATE FUNCTION pg_temp.next_week(t TIME)
+RETURNS timestamptz
+LANGUAGE sql
+STABLE
+AS $$
+  SELECT ((now() AT TIME ZONE 'America/Denver')::date + 7 + t) AT TIME ZONE 'America/Denver';
+$$;
+
+GRANT EXECUTE ON FUNCTION pg_temp.next_week(TIME) TO authenticated;
+
 -- Ora organizes board games. Gia is going, May is a maybe, Nat can't make it, and Sue is going but
 -- suspended.
 INSERT INTO auth.users
@@ -37,7 +48,7 @@ VALUES
     'c0000000-0000-4000-8000-000000000281',
     'games',
     'Board games',
-    '2026-12-04 19:00-07',
+    pg_temp.next_week('19:00'),
     'Library',
     3,
     1
@@ -78,7 +89,7 @@ AS $$
   );
 $$;
 
-SELECT pg_temp.edit('{"starts_at": "2026-12-04 19:30-07"}');
+SELECT pg_temp.edit(jsonb_build_object('starts_at', pg_temp.next_week('19:30')));
 
 RESET ROLE;
 
@@ -97,8 +108,8 @@ CREATE VIEW pg_temp.sent AS
 SELECT results_eq(
   'select who, was, now, unread from pg_temp.sent order by who',
   $$values
-    ('2', '2026-12-04 19:00-07'::timestamptz, '2026-12-04 19:30-07'::timestamptz, true),
-    ('3', '2026-12-04 19:00-07'::timestamptz, '2026-12-04 19:30-07'::timestamptz, true)$$,
+    ('2', pg_temp.next_week('19:00'), pg_temp.next_week('19:30'), true),
+    ('3', pg_temp.next_week('19:00'), pg_temp.next_week('19:30'), true)$$,
   'a new time notifies those going or maybe, not the editor, can''t-make-its or the suspended'
 );
 
@@ -117,16 +128,16 @@ SELECT results_eq(
   $$values
     (
       '2',
-      '2026-12-04 19:00-07'::timestamptz,
-      '2026-12-04 19:30-07'::timestamptz,
+      pg_temp.next_week('19:00'),
+      pg_temp.next_week('19:30'),
       'Library',
       'Hart courts',
       true
     ),
     (
       '3',
-      '2026-12-04 19:00-07'::timestamptz,
-      '2026-12-04 19:30-07'::timestamptz,
+      pg_temp.next_week('19:00'),
+      pg_temp.next_week('19:30'),
       'Library',
       'Hart courts',
       true
@@ -163,7 +174,7 @@ WHERE activity_id = 'f0000000-0000-4000-8000-000000000281';
 SET LOCAL ROLE authenticated;
 
 SELECT lives_ok(
-  $$select pg_temp.edit('{"ends_at": "2026-12-04 21:30-07"}')$$,
+  $$select pg_temp.edit(jsonb_build_object('ends_at', pg_temp.next_week('21:30')))$$,
   'a change more than 10 minutes later'
 );
 
