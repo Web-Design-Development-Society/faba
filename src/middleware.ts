@@ -6,9 +6,9 @@ import { ALLOWED_EMAIL_DOMAIN } from 'astro:env/server';
 import { isAllowedEmail } from './lib/server/auth';
 import { createSupabase } from './lib/server/supabase';
 
-// Pages anyone can open without signing in (design document section 9.7, INFO-01). New members read
-// the guidelines here before they accept them on Welcome. About, Privacy and Guidelines are
-// prerendered, so the middleware skips them anyway.
+// Pages anyone can open without signing in (design document section 9.7, INFO-01, INFO-02). New
+// members read the guidelines here before they accept them on Welcome. About, Privacy, Guidelines and
+// Help are prerendered, so the middleware skips them anyway.
 const PUBLIC_PATHS = new Set([
   '/',
   '/about',
@@ -19,6 +19,7 @@ const PUBLIC_PATHS = new Set([
   '/not-eligible',
   '/goodbye',
   '/guidelines',
+  '/help',
   '/api/health',
 ]);
 

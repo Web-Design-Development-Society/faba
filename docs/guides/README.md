@@ -1,6 +1,6 @@
 # Member guide
 
-`faba-member-guide.pdf` is a 29-page guide to FABA for members who aren't technical: signing in,
+The FABA member guide is a 29-page PDF guide to FABA for members who aren't technical: signing in,
 finding activities, RSVPs, comments, posting and hosting, groups, alerts, the Me page, putting FABA
 on a phone's home screen (with push), reporting, deleting an account, and a closing page on what
 moderators and admins do.
@@ -9,17 +9,22 @@ It's built from `faba-member-guide.html`. Each `<section class="page">` in it is
 To change the words, edit the HTML and build the PDF again (step 6). The other steps are only for
 new pictures.
 
+FABA serves the PDF at `/help/faba-member-guide.pdf`, and its Help page links to it (INFO-02). The
+build writes it straight to `public/help/faba-member-guide.pdf`, so that's the only copy: there's
+none in this folder. Help gives its size, from `MEMBER_GUIDE` in `src/lib/contact.ts`. If a rebuild
+changes the size in whole megabytes, `npm test` fails until that's updated.
+
 ## What's here
 
-| Path                      | What it is                                                       |
-| ------------------------- | ---------------------------------------------------------------- |
-| `faba-member-guide.html`  | The guide's source: text, layout and print styles                |
-| `faba-member-guide.pdf`   | The built guide                                                  |
-| `screens/`                | Phone screenshots the guide uses                                 |
-| `scripts/demo-data.mjs`   | Adds the made-up activities, group, comments and report it shows |
-| `scripts/screenshots.mjs` | Takes the phone screenshots (all but the four `ios-*.jpg`)       |
-| `scripts/build-pdf.mjs`   | Checks every page fits, then prints the PDF                      |
-| `scripts/local.mjs`       | Local addresses and sign-in shared by the scripts                |
+| Path                                | What it is                                                       |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| `faba-member-guide.html`            | The guide's source: text, layout and print styles                |
+| `public/help/faba-member-guide.pdf` | The built guide, outside this folder, which FABA serves          |
+| `screens/`                          | Phone screenshots the guide uses                                 |
+| `scripts/demo-data.mjs`             | Adds the made-up activities, group, comments and report it shows |
+| `scripts/screenshots.mjs`           | Takes the phone screenshots (all but the four `ios-*.jpg`)       |
+| `scripts/build-pdf.mjs`             | Checks every page fits, then prints the PDF                      |
+| `scripts/local.mjs`                 | Local addresses and sign-in shared by the scripts                |
 
 ## Pictures come from the local app only
 
@@ -77,6 +82,6 @@ member's name, photo or post in the guide.
    node docs/guides/scripts/build-pdf.mjs
    ```
 
-   It stops with an error if a picture is missing or a page's content runs past the bottom. It also
-   prints how full each page is. Add `--pages` to save each page as a PNG in `docs/guides/pages/`
-   (ignored by git) to look over the layout.
+   It saves `public/help/faba-member-guide.pdf`. It stops with an error if a picture is missing or a
+   page's content runs past the bottom. It also prints how full each page is. Add `--pages` to save
+   each page as a PNG in `docs/guides/pages/` (ignored by git) to look over the layout.

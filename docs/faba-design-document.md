@@ -1202,8 +1202,8 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
 - **Role:** Unauthenticated visitor · **Priority:** Must · **Phase:** 1 · **Size:** M
 - **Story:** As a visitor, I want to read what FABA is, its guidelines, and its privacy notice before I sign in, so that I know what I'm joining and that it isn't an official university channel.
 - **Acceptance criteria**
-  1. Signed-out visitors can open only the landing page, **About**, the **Privacy notice**, and the **Community guidelines**. No profile or activity data is visible to them, and every app page sends `noindex`.
-  2. About, Privacy, and Guidelines are prerendered. The landing page is rendered on demand and sends signed-in members to Discover.
+  1. Signed-out visitors can open only the landing page, **About**, the **Privacy notice**, the **Community guidelines**, and **Help** (INFO-02). No profile or activity data is visible to them, and every app page sends `noindex`.
+  2. About, Privacy, Guidelines, and Help are prerendered. The landing page is rendered on demand and sends signed-in members to Discover.
   3. Every page footer says FABA is informal and not an official BYU-Idaho channel.
   4. The participation disclaimer appears on the guidelines page and on Outdoors and Sports & Fitness activity pages.
   5. The guidelines page gives an out-of-app contact for urgent safety concerns (the board's contact details), and says emergencies go to 911 or campus security.
@@ -3106,7 +3106,7 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
   - **A Help link on every page:** the footer's links read **About · Privacy · Guidelines · Help**, with Help after Guidelines. Every page that uses the layout has it, signed in or not, the landing page included.
   - **The Help page, at `/help`,** has:
     - a sentence on what's there;
-    - **the member guide:** a link that says it's a PDF and how big it is, such as **FABA member guide (PDF, 6 MB)**;
+    - **the member guide:** a link that says it's a PDF and how big it is, such as **FABA member guide (PDF, 5 MB)**;
     - **email for more help:** a line saying to write if the guide doesn't answer the question, with a link to **alveyz@byui.edu** (`mailto:`, with the subject "FABA help"). The address is shown as text, so it can be copied on a computer with no mail app.
   - **The guide opens over FABA, not in place of it:** its link opens in a new tab (`target="_blank"`). On a phone where FABA is on the home screen (UI-31), the PDF then has a way to close, and FABA is still there underneath.
   - **Anyone can open Help,** signed in or not, since someone who can't sign in needs it most. Like About, it's prerendered (ADR-001), and `/help` joins the middleware's list of public pages.
@@ -3124,7 +3124,7 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
   - **INFO-01 changes:** its first criterion lists the pages signed-out visitors can open. Help joins them.
   - **Not the board's contact.** `BOARD_EMAIL` is for urgent safety concerns, hidden activities and paused accounts, and stays as the board chooses (FND-05). Help is for using the app.
   - **The address is public.** Anyone can read it on `/help`, so it may get spam. If it does, a shared mailbox can take its place in `HELP_EMAIL`.
-  - **The guide is about 6 MB,** a lot on a phone's data plan. The link gives the size so nobody is surprised. If it needs to be smaller, the screenshots can be saved at a lower JPEG quality.
+  - **The guide is about 5 MB,** a lot on a phone's data plan. The link gives the size so nobody is surprised. If it needs to be smaller, the screenshots can be saved at a lower JPEG quality.
   - **Anyone may read the guide.** Its pictures show made-up test members only (`docs/guides/README.md`).
   - Size: S.
 
