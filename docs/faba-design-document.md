@@ -610,7 +610,7 @@ Every phase ends in a production release that is usable on its own. If funding o
 
 **Intentionally excluded:** native apps, payments, chat. These stay out unless the board explicitly re-scopes FABA.
 
-**User stories (candidates):** `NOTIF-19` to `NOTIF-21`, `ACT-12`, `MEDIA-01` to `MEDIA-04`, `UI-02` to `UI-37`, `GRP-06`, `LEAG-09`, `PRIV-01`, `PRIV-02`, `PERF-01`, `A11Y-01`, `OPS-02` to `OPS-05`, `INFO-02`.
+**User stories (candidates):** `NOTIF-19` to `NOTIF-21`, `ACT-12`, `MEDIA-01` to `MEDIA-05`, `UI-02` to `UI-37`, `GRP-06`, `LEAG-09`, `PRIV-01`, `PRIV-02`, `PERF-01`, `A11Y-01`, `OPS-02` to `OPS-05`, `INFO-02`.
 
 **Definition of done:** this is an ongoing phase. Review it each semester against the metrics and costs.
 
@@ -656,7 +656,7 @@ Every phase ends in a production release that is usable on its own. If funding o
 | History / calendar     |                  | HIST-02            |                             | HIST-01, CAL-01                    |                    |          |                                      |
 | Leagues                |                  |                    |                             |                                    | LEAG-01 to LEAG-08 |          | LEAG-09                              |
 | Analytics              |                  |                    |                             |                                    |                    | ANLY-01  |                                      |
-| App and media          |                  |                    |                             | PWA-01, UI-01                      |                    |          | MEDIA-01 to MEDIA-04, UI-02 to UI-37 |
+| App and media          |                  |                    |                             | PWA-01, UI-01                      |                    |          | MEDIA-01 to MEDIA-05, UI-02 to UI-37 |
 | Privacy                |                  |                    |                             |                                    |                    |          | PRIV-01, PRIV-02                     |
 | Operations and quality |                  | OPS-01             |                             |                                    |                    |          | OPS-02 to OPS-05, PERF-01, A11Y-01   |
 
@@ -1910,6 +1910,35 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
   - Found while building MEDIA-03.
   - The page gives the image its width and height, and the browser keeps that shape's space until it loads.
   - **The older covers could be given their sizes** by reading each picture from the bucket once. Leave it unless it's noticed: older pictures are on staging only.
+  - Size: S.
+
+#### MEDIA-05 · The whole banner on a group's page
+
+- **Role:** Member · **Priority:** Should · **Phase:** 6
+- **Story:** As a member, I want to see a group's whole banner on its page, so that a photo of the group or a poster isn't cut to a thin band.
+- **Acceptance criteria:**
+  - **A group's page shows its whole banner, never cut,** as an activity's page shows its cover (MEDIA-03).
+    - A wide picture spans the page's width.
+    - A tall picture is as tall as the limit and centered, with the page's paper color (`--paper`) beside it, in light and dark.
+    - **The limit:** at most 24rem (384 px) tall, or half the screen's height on a short screen.
+    - **Before it loads,** its space is its own shape, when its width and height were kept (MEDIA-04), or 16:9.
+  - **Group cards keep the 3:1 strip** across their top, on Groups (`/groups`) and wherever else a group's card shows (UI-10). They show the banner's small copy, cut to the strip, as now.
+  - **The phone copy is the whole picture** (UI-27): at most 1080 px on its longest side, not the 3:1 middle. A 1200 by 1600 px photo's copy is 810 by 1080 px.
+  - **Older banners show whole too.** A banner added before this has a phone copy cut to 3:1. The new copy is kept under the name a cover's whole copy has, so an older banner's page shows its full picture, whole, and the cut copy is never shown. Removing a banner still deletes the old cut copy.
+  - **Nothing else changes:** adding, reporting and hiding a banner work as before.
+  - It works without JavaScript. Then the banner has no phone copy, and the page shows the full picture, whole.
+  - **Tests:**
+    - Playwright: a tall phone photo shows whole on its group's page, no taller than the limit, with `--paper` beside it, and a phone gets its 810 by 1080 px copy. Its card on Groups is still a 3:1 strip. An older banner with a cut copy shows its full picture.
+    - Unit: the cut copy's code is gone, and the whole copy's tests cover banners too.
+- **Dependencies:** MEDIA-01, MEDIA-03, MEDIA-04, UI-10, UI-27.
+- **Notes / edge cases:**
+  - Asked for by the hosting lead after MEDIA-03: a tall banner showed only a band across its middle.
+  - A banner and a cover then show the same way on their pages, so one component shows both.
+  - **Mark these when it's built:**
+    - MEDIA-01's notes
+    - MEDIA-03's acceptance criteria, which say a banner is still a 3:1 strip on its page
+    - UI-27's acceptance criteria, which say a banner's copy is cut to 3:1
+    - section 7.12
   - Size: S.
 
 #### LEAG-09 · Playoff brackets
