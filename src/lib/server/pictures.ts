@@ -68,14 +68,14 @@ export async function store(
       await bucket().put(copy, made.buffer, { httpMetadata: { contentType: madeType } });
   };
   await keep(copies.thumb, THUMB_MAX_BYTES, thumbKey(key));
-  if (folder !== 'profiles') {
-    const at = folder === 'activities' ? wholeKey(key) : mediumKey(key);
-    await keep(copies.medium, MEDIUM_MAX_BYTES, at);
-  }
+  if (folder !== 'profiles') await keep(copies.medium, MEDIUM_MAX_BYTES, wholeKey(key));
   return { key, type, bytes: file.size, size: pictureSize(bytes, type) };
 }
 
-/** Deletes the picture at `key` and its copies, including a cover's cut copy from before MEDIA-03. */
+/**
+ * Deletes the picture at `key` and its copies, including a cut copy from before MEDIA-03 or
+ * MEDIA-05.
+ */
 export async function drop(key: string) {
   await bucket().delete([key, thumbKey(key), mediumKey(key), wholeKey(key)]);
 }

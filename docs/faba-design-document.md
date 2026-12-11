@@ -1835,7 +1835,7 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
   - Images are reportable, and moderators can hide them.
   - Pages with images stay within the performance budget (PERF-01).
 - **Dependencies:** MOD-08.
-- **Notes / edge cases:** Revisits WH-07. Update the privacy notice and the Content Security Policy's `img-src` before launch. (Since UI-27, on 2026-11-17, a cover or banner also has a medium copy cut to the page's shape, which phones show, and browsers keep pictures for 5 minutes, then hear "not changed" when theirs is current. Since MEDIA-03, on 2026-11-23, an activity's page shows its whole cover, never cut, with the page's paper beside a tall one, and its medium copy is the whole picture. Since MEDIA-04, on 2026-11-24, each picture keeps its width and height, so a cover's space is its shape before it loads.)
+- **Notes / edge cases:** Revisits WH-07. Update the privacy notice and the Content Security Policy's `img-src` before launch. (Since UI-27, on 2026-11-17, a cover or banner also has a medium copy cut to the page's shape, which phones show, and browsers keep pictures for 5 minutes, then hear "not changed" when theirs is current. Since MEDIA-03, on 2026-11-23, an activity's page shows its whole cover, never cut, with the page's paper beside a tall one, and its medium copy is the whole picture. Since MEDIA-04, on 2026-11-24, each picture keeps its width and height, so a cover's space is its shape before it loads. Since MEDIA-05, on 2026-12-11, a group's page shows its whole banner too, and its medium copy is the whole picture. Group cards keep the 3:1 strip.)
 
 #### MEDIA-02 · A picture when posting
 
@@ -1873,7 +1873,7 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
   - **Before the picture loads,** its space is 16:9, as now. A taller picture then takes the space it needs, up to the limit. (Since MEDIA-04, a picture with its width and height kept has its own shape's space from the start.)
   - **Nothing else changes:**
     - Cards' small square pictures (UI-03) are still cut to a square.
-    - A group's banner is still a 3:1 strip across its page.
+    - A group's banner is still a 3:1 strip across its page. (Since MEDIA-05, a group's page shows its whole banner too, and only its card keeps the strip.)
     - Adding, reporting and hiding a picture work as before.
   - It works without JavaScript. Then the picture has no phone copy, and the page shows the full picture, whole.
   - **Tests:**
@@ -2209,7 +2209,7 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
   - The E2E tests check, at 320 px, 412 px and desktop, that a card has its picture, name, member count and who can join, that a banner comes from its small copy on a phone, that nothing scrolls sideways, and that the axe checks pass.
 - **Dependencies:** UI-03, MEDIA-01.
 - **Notes / edge cases:**
-  - A group's banner is a wide strip on its own page (MEDIA-01), so the card shows it the same shape, across the top, rather than cut to a square like an activity's picture.
+  - A group's banner is a wide strip on its own page (MEDIA-01), so the card shows it the same shape, across the top, rather than cut to a square like an activity's picture. (Since MEDIA-05, the group's page shows the whole banner, and the card still cuts it to the 3:1 strip.)
   - Most groups have no banner yet, so the category strip is what most cards show at first. It should look finished, not empty.
   - A group's next activity could go on its card later, but it needs a query for each group, so it's left out for now.
   - Update section 7.3's description of Groups.
@@ -2790,7 +2790,7 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
 - **Story:** As a member on my phone, I want an activity's or a group's page to load its picture quickly, without downloading more than my screen shows, so that pages open fast on campus Wi-Fi or on cell data.
 - **Acceptance criteria:**
   - **A medium copy for covers and banners.** When an activity's cover or a group's banner is added with JavaScript, the device also makes a medium copy, as a JPEG of at most 400 KB. It's kept beside the small copy for cards (UI-03). Profile photos don't get one, since faces are small.
-  - **It's what the page shows, no more:** the middle of the picture at the page's shape (16:9 for a cover, 3:1 for a banner), at most 1080 px wide. A tall phone photo keeps only the band the page shows. (Since MEDIA-03, a cover shows whole, so its medium copy is the whole picture, at most 1080 px on its longest side, kept under a name of its own.)
+  - **It's what the page shows, no more:** the middle of the picture at the page's shape (16:9 for a cover, 3:1 for a banner), at most 1080 px wide. A tall phone photo keeps only the band the page shows. (Since MEDIA-03, a cover shows whole, so its medium copy is the whole picture, at most 1080 px on its longest side, kept under a name of its own. Since MEDIA-05, a banner's is too.)
   - **The page picks the size that fits.** An activity's cover and a group's banner offer the medium copy and the full picture, and the browser picks the smaller one that's still sharp on its screen. A phone gets the medium copy, and a wide, sharp screen gets the full picture.
   - Pictures added before this, or without JavaScript, have no medium copy, so they show the full picture, as now.
   - **Pictures that haven't changed aren't downloaded again.**
@@ -3431,7 +3431,7 @@ A **bottom navigation bar** on phones. It grows by phase, but never past 5 items
 - **Navigations:** Astro link prefetch on tap and viewport for primary links, and CSS cross-document view transitions for a smooth, app-like feel with zero JavaScript.
 - **Buttons:** show an inline spinner and disable themselves while submitting, which prevents double posts. The label remains visible.
 - **Partial content** ("Show more", unread badge): skeleton rows sized like the real content, so the page does not shift.
-- **Pictures** (UI-27): cards' pictures and faces load as they scroll into view. On a phone, an activity's cover is a medium copy of the whole picture, at most 1080 px on its longest side (MEDIA-03), and a group's banner a medium copy cut to its 3:1 strip, at most 1080 px wide, not the whole photo. A browser keeps a picture for 5 minutes, then asks again and hears "not changed" when its copy is current. A cover whose width and height were kept has its shape's space before it loads, so the page doesn't move (MEDIA-04).
+- **Pictures** (UI-27): cards' pictures and faces load as they scroll into view. On a phone, an activity's cover and a group's banner are a medium copy of the whole picture, at most 1080 px on its longest side (MEDIA-03, MEDIA-05), not the full photo. A browser keeps a picture for 5 minutes, then asks again and hears "not changed" when its copy is current. A cover or banner whose width and height were kept has its shape's space before it loads, so the page doesn't move (MEDIA-04).
 - **Slow responses:** if an action takes longer than 3 seconds, show "Still working…". After 10 seconds, show a retry option.
 
 ### 7.13 Error states

@@ -1,5 +1,5 @@
 // Pictures for activities and groups (MEDIA-01), their medium copies for phones (UI-27), a cover
-// shown whole (MEDIA-03), and its space before it loads (MEDIA-04). The pgTAP tests cover who can
+// and a banner shown whole (MEDIA-03, MEDIA-05), and a cover's space before it loads (MEDIA-04). The pgTAP tests cover who can
 // set and hide them, and the unit tests cover the file checks and sizes.
 import type { Locator, Page } from '@playwright/test';
 import { crc32, deflateSync } from 'node:zlib';
@@ -28,6 +28,28 @@ async function makeActivity(poster: {
     .select('id')
     .single();
   return data!.id as string;
+}
+
+/** A group `poster` owns. */
+async function makeGroup(poster: {
+  id: string;
+  admin: import('@supabase/supabase-js').SupabaseClient;
+}) {
+  const tag = crypto.randomUUID().slice(0, 6);
+  const { data: group } = await poster.admin
+    .from('groups')
+    .insert({
+      slug: `bakers-${tag}`,
+      name: `Bakers ${tag}`,
+      category_id: 'food',
+      owner_id: poster.id,
+    })
+    .select('id, slug, name')
+    .single();
+  await poster.admin
+    .from('group_members')
+    .insert({ group_id: group!.id, user_id: poster.id, role: 'owner' });
+  return group! as { id: string; slug: string; name: string };
 }
 
 /**
@@ -214,23 +236,12 @@ test('a wide photo spans the page, with nothing beside it', async ({ page, poste
   await expectShape(page, picture, 16 / 9);
 });
 
-test("a group's banner shows as a wide strip across the page", async ({ page, poster }) => {
-  const tag = crypto.randomUUID().slice(0, 6);
-  const { data: group } = await poster.admin
-    .from('groups')
-    .insert({
-      slug: `bakers-${tag}`,
-      name: `Bakers ${tag}`,
-      category_id: 'food',
-      owner_id: poster.id,
-    })
-    .select('id, slug')
-    .single();
-  await poster.admin
-    .from('group_members')
-    .insert({ group_id: group!.id, user_id: poster.id, role: 'owner' });
-
-  await page.goto(`/groups/${group!.slug}`);
+test("a group's banner shows whole on its page, and as a strip on its card", async ({
+  page,
+  poster,
+}) => {
+  const group = await makeGroup(poster);
+  await page.goto(`/groups/${group.slug}`);
   await page.getByText('Change the banner').click();
   await page.getByLabel('Picture (JPEG, PNG or WebP)').setInputFiles({
     name: 'IMG_0043.jpg',
@@ -241,14 +252,27 @@ test("a group's banner shows as a wide strip across the page", async ({ page, po
   await page.getByRole('button', { name: 'Save banner' }).click();
   const banner = page.getByRole('img', { name: 'Loaves on a table' });
   await expect(banner).toBeVisible();
-  await expectShape(page, banner, 3);
-  // Its medium copy too (UI-27).
+  // Its medium copy is the whole photo, 1080 px tall, not cut to a strip (MEDIA-05).
   await expect
     .poll(() => banner.evaluate((img: HTMLImageElement) => img.currentSrc))
-    .toContain('?size=medium');
+    .toContain('?size=whole');
   const shown = await banner.evaluate((img: HTMLImageElement) => img.currentSrc);
-  expect(await sizeOf(page, shown)).toEqual([1080, 360]);
+  expect(await sizeOf(page, shown)).toEqual([810, 1080]);
+  await expect(banner).toHaveAttribute('width', '1200');
+  await expect(banner).toHaveAttribute('height', '1600');
+  // The tall photo shows whole, as tall as the limit, with the page's paper beside it.
+  await expectWhole(page, banner, 3 / 4);
   await expectAccessible(page);
+
+  // Its card on Groups keeps the 3:1 strip across its top (UI-10).
+  await page.goto('/groups');
+  const card = page.getByRole('article').filter({ hasText: group.name });
+  const strip = card.locator('img[src$="?size=thumb"]');
+  await strip.scrollIntoViewIfNeeded();
+  await expect.poll(() => strip.evaluate((img: HTMLImageElement) => img.complete)).toBe(true);
+  const box = (await strip.boundingBox())!;
+  expect(Math.abs(box.height - box.width / 3)).toBeLessThanOrEqual(1);
+  await expect(strip).toHaveCSS('object-fit', 'cover');
 });
 
 test("a picture that hasn't changed isn't sent again", async ({ page, poster }) => {
@@ -362,6 +386,32 @@ test.describe('without JavaScript', () => {
     // The Worker read its size from the file, with no JavaScript (MEDIA-04).
     await expect(picture).toHaveAttribute('width', '300');
     await expect(picture).toHaveAttribute('height', '400');
+  });
+
+  test('a banner with no copy of its own, like one added before MEDIA-05, shows its full picture whole', async ({
+    page,
+    poster,
+  }) => {
+    const group = await makeGroup(poster);
+    await page.goto(`/groups/${group.slug}`);
+    const tall = grayPng(300, 400);
+    await page.getByText('Change the banner').click();
+    await page.getByLabel('Picture (JPEG, PNG or WebP)').setInputFiles({
+      name: 'flyer.png',
+      mimeType: 'image/png',
+      buffer: tall,
+    });
+    await page.getByLabel("Describe it for people who can't see it").fill('The bake sale flyer');
+    await page.getByRole('button', { name: 'Save banner' }).click();
+    const banner = page.getByRole('img', { name: 'The bake sale flyer' });
+    await expect(banner).toBeVisible();
+
+    // The page asks for the whole copy, which it doesn't have, so it gets the full picture.
+    const src = (await banner.getAttribute('src'))!;
+    expect(src).toContain('?size=whole');
+    expect(Buffer.from(await (await page.request.get(src)).body())).toEqual(tall);
+    await expect(banner).toHaveAttribute('width', '300');
+    await expectWhole(page, banner, 3 / 4);
   });
 
   test('before a cover loads, its space is already its shape, so the page doesn’t move', async ({
