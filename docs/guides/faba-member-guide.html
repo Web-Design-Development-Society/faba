@@ -1,0 +1,2149 @@
+<!doctype html>
+<!--
+  The FABA member guide. docs/guides/README.md says how to update it and rebuild
+  faba-member-guide.pdf. Each <section class="page"> is one US Letter page; the build fails if a
+  page's text runs past its bottom. The pictures in screens/ come from the local app with made-up
+  test personas (scripts/screenshots.mjs), and the iPhone ones from the iOS Simulator.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FABA Member Guide</title>
+    <style>
+      @font-face {
+        font-family: 'Anton';
+        src: url('../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2')
+          format('woff2');
+      }
+      @page {
+        size: Letter;
+        margin: 0;
+      }
+      :root {
+        --blue: #006cc2;
+        --blue-soft: #e8f1fd;
+        --sky: #cfe1fa;
+        --navy: #0f1f3d;
+        --ink: #171717;
+        --muted: #4b5563;
+        --line: #c9d3e0;
+        --orange: #ee6d34;
+        --orange-deep: #b8481a;
+        --paper: #f7f4ec;
+        --paper-warm: #fff9f4;
+        --page: #f4f6f8;
+        --display: 'Anton', 'Arial Narrow', sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.45;
+      }
+      @media screen {
+        body {
+          background: #d5dae1;
+        }
+        .page {
+          margin: 0.4in auto;
+          box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+        }
+      }
+
+      /* One US Letter page. Its body has a fixed height, and the build checks nothing spills.
+         Nothing printed has a box-shadow: Chrome's PDFs show shadows as grey boxes. */
+      .page {
+        position: relative;
+        width: 8.5in;
+        height: 11in;
+        padding: 0.55in 0.7in 0;
+        overflow: hidden;
+        background: white;
+        break-after: page;
+      }
+      .page > .body {
+        height: 9.75in;
+        overflow: hidden;
+      }
+      .folio {
+        position: absolute;
+        right: 0.7in;
+        bottom: 0.35in;
+        left: 0.7in;
+        display: flex;
+        justify-content: space-between;
+        padding-top: 0.08in;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 8pt;
+      }
+      .folio .num {
+        color: var(--navy);
+        font-family: var(--display);
+        font-size: 10pt;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        color: var(--navy);
+        font-family: var(--display);
+        font-weight: 400;
+        line-height: 1.1;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: 28pt;
+      }
+      h2 {
+        margin: 0.2in 0 0.06in;
+        font-size: 14pt;
+      }
+      h3 {
+        margin: 0.14in 0 0.04in;
+        font-size: 11.5pt;
+      }
+      p {
+        margin: 0 0 0.09in;
+      }
+      strong {
+        color: var(--navy);
+      }
+      ul,
+      ol {
+        margin: 0 0 0.09in;
+        padding-left: 0.22in;
+      }
+      li {
+        margin-bottom: 0.04in;
+      }
+
+      /* A section's opening: its number on a blue square, the title, and one line on what it's for. */
+      .sec-head {
+        display: grid;
+        grid-template-columns: 0.62in 1fr;
+        gap: 0 0.16in;
+        align-items: center;
+        margin-bottom: 0.14in;
+        padding-bottom: 0.12in;
+        border-bottom: 3px solid var(--navy);
+      }
+      .sec-head .n {
+        display: grid;
+        place-items: center;
+        width: 0.62in;
+        height: 0.62in;
+        color: white;
+        background: var(--blue);
+        font-family: var(--display);
+        font-size: 24pt;
+      }
+      .sec-head p {
+        grid-column: 2;
+        margin: 0.04in 0 0;
+        color: var(--muted);
+        font-size: 11pt;
+      }
+      .sec-head.cont h1 {
+        font-size: 20pt;
+      }
+
+      /* Numbered steps, each number in a blue circle. */
+      ol.steps {
+        list-style: none;
+        margin-top: 0;
+        padding: 0;
+        counter-reset: step;
+      }
+      ol.steps > li {
+        position: relative;
+        min-height: 0.28in;
+        margin-bottom: 0.07in;
+        padding-left: 0.38in;
+        counter-increment: step;
+      }
+      ol.steps > li::before {
+        content: counter(step);
+        position: absolute;
+        top: -0.01in;
+        left: 0;
+        display: grid;
+        place-items: center;
+        width: 0.25in;
+        height: 0.25in;
+        border-radius: 50%;
+        color: white;
+        background: var(--blue);
+        font-family: var(--display);
+        font-size: 10pt;
+        line-height: 1;
+      }
+
+      /* Text beside one or two phones. */
+      .split {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.3in;
+        align-items: start;
+      }
+      .split + .split {
+        margin-top: 0.12in;
+      }
+      .phones {
+        display: flex;
+        gap: 0.22in;
+        justify-content: center;
+      }
+      figure {
+        margin: 0;
+      }
+      figure.phone {
+        width: 2.2in;
+      }
+      figure.phone.small {
+        width: 1.95in;
+      }
+      figure.phone.three {
+        width: 2.15in;
+      }
+      figure.phone.large {
+        width: 2.35in;
+      }
+      /* Phones in a row under text that spans the page. */
+      .below {
+        margin-top: 0.16in;
+      }
+      figure.phone img {
+        display: block;
+        width: 100%;
+        border: 0.055in solid var(--navy);
+        border-radius: 0.2in;
+      }
+      figure.phone.ios img {
+        border-color: #1d1d1f;
+        border-radius: 0.24in;
+      }
+      figcaption {
+        margin-top: 0.07in;
+        color: var(--muted);
+        font-size: 8.5pt;
+        line-height: 1.3;
+        text-align: center;
+      }
+      figure.wide img {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--line);
+      }
+
+      /* Boxes: a tip in light blue, good-to-know on cream, and hosts' notes on warm paper. */
+      .box {
+        margin: 0.12in 0;
+        padding: 0.1in 0.14in;
+        border-left: 4px solid var(--blue);
+        background: var(--blue-soft);
+      }
+      .box.note {
+        border-color: var(--navy);
+        background: var(--paper);
+      }
+      .box.host {
+        border-color: var(--orange);
+        background: var(--paper-warm);
+      }
+      .box > :last-child {
+        margin-bottom: 0;
+      }
+      .box .label {
+        display: block;
+        margin-bottom: 0.03in;
+        color: var(--navy);
+        font-family: var(--display);
+        font-size: 10pt;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .box.host .label {
+        color: var(--orange-deep);
+      }
+
+      /* A list of terms, such as the labels on a card. */
+      dl.terms {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.05in 0.14in;
+        margin: 0 0 0.1in;
+      }
+      dl.terms dt {
+        color: var(--navy);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      dl.terms dd {
+        margin: 0;
+      }
+      .tag {
+        display: inline-block;
+        padding: 0 0.06in;
+        color: white;
+        background: var(--blue);
+        font-family: var(--display);
+        font-size: 9pt;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .tag.plain {
+        color: var(--navy);
+        background: var(--sky);
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.3in;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 9.5pt;
+      }
+      kbd {
+        padding: 0 0.04in;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: var(--page);
+        font-family: inherit;
+        font-weight: 700;
+      }
+
+      /* The cover. */
+      .cover {
+        padding: 0;
+      }
+      .cover .body {
+        position: relative;
+        height: 11in;
+        padding: 0.75in 0.8in 0;
+      }
+      .cover .logo {
+        display: block;
+        width: 1in;
+        margin: 0 0 0.2in;
+      }
+      .cover .kicker {
+        margin: 0;
+        color: var(--blue);
+        font-family: var(--display);
+        font-size: 15pt;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .cover h1 {
+        margin: 0.04in 0 0.16in;
+        font-size: 52pt;
+        line-height: 0.95;
+      }
+      .cover .lede {
+        max-width: 5.6in;
+        font-size: 13pt;
+      }
+      .cover .phones {
+        position: absolute;
+        right: 0.8in;
+        bottom: 0.95in;
+        left: 0.8in;
+        gap: 0.4in;
+      }
+      .cover figure.phone {
+        width: 2.1in;
+      }
+      .cover .foot {
+        position: absolute;
+        right: 0.8in;
+        bottom: 0.5in;
+        left: 0.8in;
+        padding-top: 0.1in;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 8.5pt;
+      }
+      .cover .stripe {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 0.35in;
+        height: 11in;
+        background: linear-gradient(var(--blue) 0 60%, var(--orange) 60% 100%);
+      }
+
+      /* Contents. */
+      ol.toc {
+        list-style: none;
+        margin: 0.1in 0 0.25in;
+        padding: 0;
+      }
+      ol.toc li {
+        margin: 0;
+        border-bottom: 1px dotted var(--line);
+      }
+      ol.toc a {
+        display: grid;
+        grid-template-columns: 0.42in 1fr auto;
+        align-items: baseline;
+        padding: 0.075in 0;
+        color: inherit;
+        text-decoration: none;
+      }
+      ol.toc .n,
+      ol.toc .pg {
+        color: var(--blue);
+        font-family: var(--display);
+        font-size: 13pt;
+      }
+      ol.toc .t {
+        color: var(--navy);
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      ol.toc .t span {
+        margin-left: 0.12in;
+        color: var(--muted);
+        font-size: 9pt;
+        font-weight: 400;
+      }
+      .app-icon {
+        width: 0.6in;
+        border-radius: 0.13in;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Cover -->
+    <section class="page cover">
+      <div class="body">
+        <div class="stripe"></div>
+        <img class="logo" src="../../public/brand/faba-logo.png" alt="FABA" />
+        <p class="kicker">Member guide</p>
+        <h1>How to use<br />FABA</h1>
+        <p class="lede">
+          Find activities with other BYU-Idaho faculty, say you're going, post your own, join
+          groups, and put FABA on your phone like an app.
+        </p>
+        <p class="lede"><strong>tofaba.org</strong></p>
+        <div class="phones">
+          <figure class="phone large"><img src="screens/discover.jpg" alt="" /></figure>
+          <figure class="phone large"><img src="screens/activity.jpg" alt="" /></figure>
+        </div>
+        <p class="foot">
+          FABA is an informal group run by the Faculty Association Board. It isn't an official
+          BYU-Idaho channel. December 2026.
+        </p>
+      </div>
+    </section>
+
+    <!-- Contents -->
+    <section class="page">
+      <div class="body">
+        <h1>Contents</h1>
+        <ol class="toc">
+          <li>
+            <a data-toc href="#welcome"
+              ><span class="n">1</span
+              ><span class="t"
+                >Welcome to FABA<span
+                  >What it is, and the bar at the bottom of the screen</span
+                ></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#sign-in"
+              ><span class="n">2</span
+              ><span class="t"
+                >Signing in with Google<span>Your first visit, and signing out</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#discover"
+              ><span class="n">3</span
+              ><span class="t"
+                >Finding activities<span>Discover, filters, following and search</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#activity"
+              ><span class="n">4</span
+              ><span class="t"
+                >An activity's page<span>Time, place, who's going, calendar and maps</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#rsvp"
+              ><span class="n">5</span
+              ><span class="t"
+                >Saying you're going<span>I'm in, Maybe, guests, waitlists and Plans</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#comments"
+              ><span class="n">6</span
+              ><span class="t"
+                >Questions and comments<span>Asking the host and other members</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#post"
+              ><span class="n">7</span
+              ><span class="t"
+                >Posting an activity<span>With a picture, and the extra options</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#host"
+              ><span class="n">8</span
+              ><span class="t">Hosting<span>Editing, posting updates and cancelling</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#groups"
+              ><span class="n">9</span
+              ><span class="t"
+                >Groups<span>Joining, group updates, and starting your own</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#alerts"
+              ><span class="n">10</span
+              ><span class="t"
+                >Alerts and unread counts<span>What FABA tells you, and how to choose</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#me"
+              ><span class="n">11</span
+              ><span class="t"
+                >Me: your profile and settings<span
+                  >Profile, calendar feed, theme and signing out</span
+                ></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#home-screen"
+              ><span class="n">12</span
+              ><span class="t"
+                >FABA on your home screen<span
+                  >iPhone and Android, and push notifications</span
+                ></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#report"
+              ><span class="n">13</span
+              ><span class="t">Reporting a problem<span>When something isn't right</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#delete"
+              ><span class="n">14</span
+              ><span class="t">Deleting your account<span>What happens, and how</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#moderators"
+              ><span class="n">15</span
+              ><span class="t"
+                >For moderators and admins<span>What the FABA board can do</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+          <li>
+            <a data-toc href="#help"
+              ><span class="n">?</span
+              ><span class="t">Quick answers<span>Common questions, and who to ask</span></span
+              ><span class="pg"></span
+            ></a>
+          </li>
+        </ol>
+        <div class="box note">
+          <span class="label">How to read this guide</span>
+          <ul>
+            <li>Each section is short and stands on its own, so jump to what you need.</li>
+            <li>Numbered steps say what to tap, in order.</li>
+            <li><strong>Bold words</strong> are buttons and labels you'll see on the screen.</li>
+            <li>The pictures show FABA on a phone. On a computer it looks the same, just wider.</li>
+            <li>
+              The people and activities in the pictures are made-up examples, not real members.
+            </li>
+          </ul>
+        </div>
+      </div>
+      <footer class="folio"><span>FABA member guide</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 1. Welcome -->
+    <section class="page" id="welcome">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">1</span>
+          <h1>Welcome to FABA</h1>
+          <p>One place to find faculty activities outside work.</p>
+        </div>
+        <div class="split">
+          <div>
+            <p>
+              FABA helps BYU-Idaho faculty find each other outside work: a hike on Saturday, a board
+              game night, lunch with someone from another department. Anyone can post an activity,
+              and anyone can join one.
+            </p>
+            <ul>
+              <li><strong>It's for faculty</strong> with a byui.edu Google account.</li>
+              <li>
+                <strong>It's private.</strong> Only signed-in members can see activities, profiles
+                and who's going. Nothing is public on the web.
+              </li>
+              <li>
+                <strong>It's informal.</strong> The Faculty Association Board runs it. It isn't an
+                official BYU-Idaho channel.
+              </li>
+              <li>
+                <strong>Nothing to download.</strong> Open <strong>tofaba.org</strong> on your phone
+                or computer. You can also put it on your home screen like an app (section 12).
+              </li>
+            </ul>
+
+            <h2>Getting around</h2>
+            <p>The bar at the bottom of the screen takes you everywhere:</p>
+            <figure class="wide"><img src="screens/bottom-bar.jpg" alt="The bottom bar" /></figure>
+            <dl class="terms" style="margin-top: 0.12in">
+              <dt>Discover</dt>
+              <dd>What's coming up, and groups.</dd>
+              <dt>Plans</dt>
+              <dd>What you're going to, and what you're hosting.</dd>
+              <dt>Post</dt>
+              <dd>The orange <strong>+</strong>. Post a new activity.</dd>
+              <dt>Alerts</dt>
+              <dd>News about your plans. The red number is how many are new.</dd>
+              <dt>Me</dt>
+              <dd>Your profile and settings.</dd>
+            </dl>
+            <p>
+              The <strong>magnifying glass</strong> at the top right searches activities. Tap the
+              <strong>FABA</strong> logo at the top to go back to Discover.
+            </p>
+          </div>
+          <figure class="phone">
+            <img src="screens/discover.jpg" alt="Discover" />
+            <figcaption>Discover, with the bottom bar</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>1 · Welcome to FABA</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 2. Signing in -->
+    <section class="page" id="sign-in">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">2</span>
+          <h1>Signing in with Google</h1>
+          <p>Use your byui.edu Google account. There's no separate FABA password.</p>
+        </div>
+        <div class="split">
+          <div>
+            <ol class="steps">
+              <li>Go to <strong>tofaba.org</strong>.</li>
+              <li>Tap <strong>Continue with Google</strong>.</li>
+              <li>
+                Choose your <strong>byui.edu</strong> account. If Google asks, let FABA see your
+                name, email address and profile picture. FABA never sees your password.
+              </li>
+              <li>
+                The first time, you land on <strong>Welcome</strong>. Check your
+                <strong>Display name</strong>: it's what other members see. If you'd rather not show
+                your Google photo, tick <strong>Use initials instead</strong>.
+              </li>
+              <li>
+                Read the three community guidelines and tick
+                <strong>I agree to the community guidelines</strong>.
+              </li>
+              <li>Tap <strong>Let's go</strong>. You're in, on Discover.</li>
+            </ol>
+            <div class="box note">
+              <span class="label">Good to know</span>
+              <ul>
+                <li>
+                  <strong>Only byui.edu accounts work.</strong> With another account you'll see
+                  "FABA is for BYU-Idaho faculty". Tap <strong>Try a different account</strong>.
+                </li>
+                <li>
+                  <strong>You stay signed in</strong> on that phone or computer. To sign out, go to
+                  <strong>Me</strong>, then <strong>Sign out</strong>.
+                </li>
+                <li>
+                  <strong>Someone sent you a link?</strong> After you sign in, FABA takes you
+                  straight to it.
+                </li>
+                <li>
+                  When the guidelines change, you'll see Welcome once more to agree to the new ones.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="phones" style="margin-top: 0.06in">
+          <figure class="phone" style="width: 1.85in">
+            <img src="screens/landing.jpg" alt="The FABA front page" />
+            <figcaption>The front page</figcaption>
+          </figure>
+          <figure class="phone" style="width: 1.85in">
+            <img src="screens/welcome.jpg" alt="Welcome" />
+            <figcaption>Welcome, on your first visit</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio">
+        <span>2 · Signing in with Google</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <!-- 3. Discover -->
+    <section class="page" id="discover">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">3</span>
+          <h1>Finding activities</h1>
+          <p>Discover lists what's coming up, soonest first, under a heading for each day.</p>
+        </div>
+        <div class="split">
+          <div>
+            <h2 style="margin-top: 0">Reading a card</h2>
+            <p>
+              Each activity is a card with its title, day and time, place, and how many are going.
+              The date is on the right. Tap a card to open the activity.
+            </p>
+            <figure class="wide" style="width: 3.4in; margin-bottom: 0.12in">
+              <img src="screens/card.jpg" alt="An activity card" />
+            </figure>
+            <p>The bottom of the date box says where you stand:</p>
+            <dl class="terms">
+              <dt><span class="tag">I'm in</span></dt>
+              <dd>Tap it to say you're going (section 5).</dd>
+              <dt><span class="tag">✓ Going</span></dt>
+              <dd>You're going.</dd>
+              <dt><span class="tag">You're hosting</span></dt>
+              <dd>You posted it.</dd>
+            </dl>
+            <p>Other labels you may see on a card:</p>
+            <dl class="terms">
+              <dt>New</dt>
+              <dd>Posted since your last visit.</dd>
+              <dt>Full</dt>
+              <dd>No spots left. You can join the waitlist.</dd>
+              <dt>On waitlist</dt>
+              <dd>You're waiting for a spot.</dd>
+              <dt>Cancelled</dt>
+              <dd>Called off. It stays so nobody's confused.</dd>
+              <dt>Board activity</dt>
+              <dd>Put on by the FABA board.</dd>
+            </dl>
+            <p>
+              Discover has two tabs at the top: <strong>Activities</strong> and
+              <strong>Groups</strong> (section 9).
+            </p>
+          </div>
+          <figure class="phone">
+            <img src="screens/discover.jpg" alt="Discover" />
+            <figcaption>Discover</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>3 · Finding activities</span><span class="num"></span></footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">3</span>
+          <h1>Finding activities: filters and search</h1>
+        </div>
+        <div class="two-col">
+          <div>
+            <h2 style="margin-top: 0">Filter the list</h2>
+            <ol class="steps">
+              <li>On Discover, tap <strong>Filters</strong>, at the right above the list.</li>
+              <li>
+                Tap <strong>Category</strong> and choose a kind, such as
+                <strong>Outdoors</strong> or <strong>Games</strong>.
+              </li>
+              <li>
+                Tap <strong>Date</strong> and choose <strong>Today</strong>,
+                <strong>This week</strong> or <strong>This weekend</strong>, or pick your own dates.
+              </li>
+              <li>Tap <strong>Clear filters</strong> to see everything again.</li>
+            </ol>
+            <div class="box">
+              <span class="label">Follow a category</span>
+              <p>
+                With a category chosen, tap <strong>Follow</strong>. FABA then tells you in Alerts
+                when someone posts a new activity in it. Tap <strong>Following</strong> to stop.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h2 style="margin-top: 0">Search</h2>
+            <ol class="steps">
+              <li>Tap the <strong>magnifying glass</strong> at the top right.</li>
+              <li>
+                Type a word, such as "hike", a place or a person's name, and tap
+                <strong>Search</strong>. FABA looks in titles, places, details and hosts' names.
+              </li>
+              <li>
+                Use <strong>Category</strong> and <strong>Date</strong> to narrow the results.
+              </li>
+              <li>Tick <strong>Include past</strong> to find activities that are over.</li>
+            </ol>
+            <p class="muted small">
+              Your recent searches are kept on this phone or computer only, for next time.
+            </p>
+          </div>
+        </div>
+        <div class="phones below">
+          <figure class="phone">
+            <img src="screens/filters.jpg" alt="Discover filtered to Outdoors" />
+            <figcaption>Filtered to Outdoors, with Follow</figcaption>
+          </figure>
+          <figure class="phone">
+            <img src="screens/search.jpg" alt="Search results for hike" />
+            <figcaption>Searching for "hike"</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>3 · Finding activities</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 4. An activity's page -->
+    <section class="page" id="activity">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">4</span>
+          <h1>An activity's page</h1>
+          <p>Everything about one activity, from top to bottom.</p>
+        </div>
+        <div class="split">
+          <div>
+            <dl class="terms">
+              <dt>Date and time</dt>
+              <dd>
+                <strong>Add to calendar</strong> puts it in Google, Apple or Outlook Calendar. (That
+                copy doesn't change if the activity does, so check FABA.)
+              </dd>
+              <dt>Location</dt>
+              <dd><strong>Open in Maps</strong> gives you directions.</dd>
+              <dt>Host</dt>
+              <dd>Who posted it. Tap any name to see that person's profile.</dd>
+              <dt>Details</dt>
+              <dd>What to expect, what to bring, any cost.</dd>
+              <dt>Who's going</dt>
+              <dd>Everyone going, and who said maybe.</dd>
+              <dt>Updates</dt>
+              <dd>News from the host (section 8).</dd>
+              <dt>Comments</dt>
+              <dd>Questions and answers (section 6).</dd>
+            </dl>
+            <p>
+              Your answer, such as <strong>I'm in</strong> or <strong>✓ Going</strong>, sits at the
+              bottom of the screen (section 5).
+            </p>
+            <div class="box note">
+              <span class="label">Details for attendees</span>
+              <p>
+                Some hosts add private details, such as an exact address, a gate code or a meeting
+                link. You see them once you say you're going.
+              </p>
+            </div>
+            <p class="muted small">
+              Outdoor and sports activities show a reminder that you join at your own risk: FABA
+              doesn't organize, supervise or insure them.
+            </p>
+          </div>
+          <div class="phones" style="flex-direction: column; gap: 0.15in">
+            <figure class="phone large">
+              <img src="screens/activity.jpg" alt="An activity's page" />
+              <figcaption>The top of an activity</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+      <footer class="folio"><span>4 · An activity's page</span><span class="num"></span></footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">4</span>
+          <h1>An activity's page: going, the menu and profiles</h1>
+        </div>
+        <p>Further down an activity you see who's going, and any updates from the host.</p>
+        <div class="two-col">
+          <div>
+            <h2 style="margin-top: 0">The ⋯ menu</h2>
+            <p>Tap <strong>⋯</strong> at the top right of an activity for:</p>
+            <ul>
+              <li>
+                <strong>Share</strong>: send the link by text or email. Only FABA members can open
+                it.
+              </li>
+              <li>
+                <strong>Mute updates</strong>: stop alerts about this activity (changes, updates,
+                reminders). You'll still hear if it's cancelled. Tap
+                <strong>Unmute updates</strong> to undo.
+              </li>
+              <li><strong>Report</strong>: tell the moderators about a problem (section 13).</li>
+            </ul>
+          </div>
+          <div class="box" style="align-self: start">
+            <span class="label">Tip: tap a name</span>
+            <p>
+              Tap a person's name anywhere in FABA to see their profile: their department, a short
+              bio, their interests and the activities they're hosting. Their email shows only if
+              they chose to share it.
+            </p>
+          </div>
+        </div>
+        <div class="phones below" style="gap: 0.2in">
+          <figure class="phone three">
+            <img src="screens/activity-going.jpg" alt="Who's going and updates" />
+            <figcaption>Who's going, then updates from the host</figcaption>
+          </figure>
+          <figure class="phone three">
+            <img src="screens/activity-menu.jpg" alt="The ⋯ menu open" />
+            <figcaption>The ⋯ menu: Share, Mute updates and Report</figcaption>
+          </figure>
+          <figure class="phone three">
+            <img src="screens/profile.jpg" alt="A member's profile" />
+            <figcaption>A member's profile</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>4 · An activity's page</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 5. RSVPs -->
+    <section class="page" id="rsvp">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">5</span>
+          <h1>Saying you're going</h1>
+          <p>One tap tells the host you're coming, and puts it in your Plans.</p>
+        </div>
+        <div class="split">
+          <div>
+            <ol class="steps">
+              <li>
+                Tap <strong>I'm in</strong> on a card, or at the bottom of an activity's page.
+              </li>
+              <li>
+                It changes to <strong>✓ Going</strong>, and "You're going." shows for a moment with
+                <strong>Undo</strong>, in case you tapped by mistake.
+              </li>
+              <li>
+                To change your answer later, tap <strong>✓ Going</strong> and choose
+                <strong>Going</strong>, <strong>Maybe</strong> or <strong>Can't make it</strong>.
+              </li>
+            </ol>
+            <dl class="terms">
+              <dt>Maybe</dt>
+              <dd>The host sees you might come, and you still get updates.</dd>
+              <dt>Can't make it</dt>
+              <dd>Takes you off the list. Only you see this answer.</dd>
+            </dl>
+            <h3>Bringing someone?</h3>
+            <p>
+              If the host welcomes guests, the same sheet has
+              <strong>Guests you're bringing</strong>. Type how many and tap
+              <strong>Save guests</strong>. Guests take spots too.
+            </p>
+            <h3>Full?</h3>
+            <p>
+              The button says <strong>Join waitlist</strong>. If a spot opens, whoever has waited
+              longest is moved to going automatically, and gets an alert. In the last hour before
+              the start, an open spot goes to the first person to tap <strong>I'm in</strong>.
+            </p>
+            <h3>Repeating activities</h3>
+            <p>
+              A weekly or monthly activity shows how often it repeats. Tap
+              <strong>I'm in for all upcoming</strong> to join every date, or
+              <strong>Leave series</strong> to stop. You can still answer for one date.
+            </p>
+            <p class="muted small">
+              Once an activity is over, or if it's cancelled, it stops taking answers.
+            </p>
+          </div>
+          <figure class="phone">
+            <img src="screens/rsvp-sheet.jpg" alt="Are you going? sheet" />
+            <figcaption>Tap ✓ Going to change your answer</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>5 · Saying you're going</span><span class="num"></span></footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">5</span>
+          <h1>Your Plans, and your calendar</h1>
+        </div>
+        <div class="split">
+          <div>
+            <p>
+              Tap <strong>Plans</strong> in the bottom bar to see everything on your schedule. It
+              has three tabs:
+            </p>
+            <dl class="terms">
+              <dt>Going</dt>
+              <dd>Upcoming activities you're going to, or said maybe to, soonest first.</dd>
+              <dt>Organizing</dt>
+              <dd>The ones you're hosting.</dd>
+              <dt>Past</dt>
+              <dd>What you went to or hosted, newest first.</dd>
+            </dl>
+            <p>
+              A badge on a card tells you when something changed, such as a new time or place, or
+              that it was cancelled.
+            </p>
+          </div>
+          <figure class="phone small">
+            <img src="screens/plans.jpg" alt="Plans" />
+            <figcaption>Plans: Going, Organizing and Past</figcaption>
+          </figure>
+        </div>
+        <div class="split" style="grid-template-columns: auto 1fr">
+          <figure class="phone small">
+            <img src="screens/calendar.jpg" alt="Add to calendar" />
+            <figcaption>Add to calendar</figcaption>
+          </figure>
+          <div>
+            <h2 style="margin-top: 0">Add one activity to your calendar</h2>
+            <ol class="steps">
+              <li>Open the activity.</li>
+              <li>Beside <strong>Date and time</strong>, tap <strong>Add to calendar</strong>.</li>
+              <li>
+                Tap <strong>Open in Google Calendar</strong>, or
+                <strong>Download for Apple Calendar or Outlook</strong>.
+              </li>
+            </ol>
+            <p class="small">
+              Your calendar's copy won't change if the activity does, so check FABA before you go.
+            </p>
+            <div class="box">
+              <span class="label">Tip: all your plans, kept up to date</span>
+              <p>
+                The <strong>Calendar feed</strong> on Me puts every activity you're going to in your
+                calendar, and keeps it up to date (section 11).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="folio"><span>5 · Saying you're going</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 6. Comments -->
+    <section class="page" id="comments">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">6</span>
+          <h1>Questions and comments</h1>
+          <p>Ask the host something, or leave a note for everyone going.</p>
+        </div>
+        <div class="split">
+          <div>
+            <ol class="steps">
+              <li>Open the activity and scroll down to <strong>Questions and comments</strong>.</li>
+              <li>
+                Type in the box under <strong>Ask a question or leave a comment</strong> (up to 500
+                characters).
+              </li>
+              <li>Tap <strong>Post comment</strong>.</li>
+            </ol>
+            <ul>
+              <li>Every member who can see the activity can read its comments.</li>
+              <li>
+                To take back your own comment, tap <strong>Delete my comment</strong> under it.
+              </li>
+              <li>
+                See something unkind or off-topic? Tap <strong>Report</strong> beside it (section
+                13).
+              </li>
+            </ul>
+            <div class="box note">
+              <span class="label">Comments and updates are different</span>
+              <p>
+                <strong>Updates</strong> come only from the host, and arrive in everyone's Alerts.
+                <strong>Comments</strong> are from anyone, and don't send alerts, so check back on
+                the activity for an answer.
+              </p>
+            </div>
+          </div>
+          <figure class="phone large">
+            <img src="screens/comments.jpg" alt="Updates and comments on an activity" />
+            <figcaption>An update from the host, then comments</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio">
+        <span>6 · Questions and comments</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <!-- 7. Posting -->
+    <section class="page" id="post">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">7</span>
+          <h1>Posting an activity</h1>
+          <p>Anyone can host. It takes about a minute.</p>
+        </div>
+        <div class="split">
+          <div>
+            <ol class="steps">
+              <li>Tap <strong>Post</strong>, the orange <strong>+</strong> in the bottom bar.</li>
+              <li>
+                <strong>What are you doing?</strong> A short title, such as "Lunch and a walk around
+                campus".
+              </li>
+              <li><strong>When?</strong> Tap the date, then the start time.</li>
+              <li><strong>Where?</strong> A place people know, or a full address.</li>
+              <li><strong>Category:</strong> tap the one that fits best.</li>
+              <li>
+                <strong>Details</strong> (optional): what to bring, how hard it is, parking, cost.
+              </li>
+              <li><strong>Picture</strong> (optional): see the next page.</li>
+              <li>
+                Tap <strong>More options</strong> for extras such as an end time, a limit on spots
+                or repeating dates (next page).
+              </li>
+              <li>
+                Tap <strong>Post activity</strong>. It's live straight away, and you're marked as
+                going.
+              </li>
+            </ol>
+            <div class="box note">
+              <span class="label">Good to know</span>
+              <ul>
+                <li>An activity has to start in the future, and within the next 12 months.</li>
+                <li>You can post up to 10 activities a day.</li>
+                <li>
+                  Keep it social: FABA's guidelines don't allow selling, advertising or campaigning.
+                </li>
+              </ul>
+            </div>
+          </div>
+          <figure class="phone">
+            <img src="screens/new-activity.jpg" alt="New activity form" />
+            <figcaption>New activity, filled in</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>7 · Posting an activity</span><span class="num"></span></footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">7</span>
+          <h1>Posting: a picture and more options</h1>
+        </div>
+        <div class="split">
+          <div>
+            <h2 style="margin-top: 0">Add a picture</h2>
+            <ol class="steps">
+              <li>Under <strong>Picture (optional)</strong>, tap <strong>Choose File</strong>.</li>
+              <li>Pick a photo from your phone or computer: a JPEG, PNG or WebP.</li>
+              <li>
+                In <strong>Describe it for people who can't see it</strong>, write a few words about
+                the photo, such as "Snowy hills and pine trees". It's needed with a picture.
+              </li>
+            </ol>
+            <p class="small">
+              FABA makes a big photo smaller on your device before it uploads, and removes where it
+              was taken. The picture shows at the top of the activity and on its card.
+            </p>
+            <h2>More options</h2>
+            <dl class="terms">
+              <dt>End time</dt>
+              <dd>When it finishes.</dd>
+              <dt>Cost</dt>
+              <dd>For example, "Free, or $5 for pizza".</dd>
+              <dt>Details for attendees only</dt>
+              <dd>
+                An exact address, gate code or meeting link. Only people going, and moderators, see
+                it.
+              </dd>
+              <dt>Spots</dt>
+              <dd>A limit on how many can come. Leave it empty for no limit.</dd>
+              <dt>Guests welcome</dt>
+              <dd>Lets members bring guests, and how many each.</dd>
+              <dt>Repeats</dt>
+              <dd>
+                Weekly, every 2 weeks or monthly, with a <strong>Last date</strong> (up to 12
+                months), or empty to keep going.
+              </dd>
+              <dt>Group</dt>
+              <dd>
+                If you organize a group, post it for the group, and choose whether only its members
+                can see it.
+              </dd>
+            </dl>
+          </div>
+          <figure class="phone">
+            <img src="screens/new-activity-more.jpg" alt="Picture and More options" />
+            <figcaption>The picture field and More options</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>7 · Posting an activity</span><span class="num"></span></footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">7</span>
+          <h1>Posting: after you post</h1>
+        </div>
+        <p>
+          Your new activity opens, ready to share. At the bottom of the screen you see
+          <strong>You're hosting</strong>, with <strong>Post update</strong> and
+          <strong>Edit</strong> (section 8). Under <strong>Who's going</strong>, you also have
+          <strong>Manage attendees</strong>.
+        </p>
+        <div class="two-col">
+          <div>
+            <h2>Share it</h2>
+            <p>
+              Tap <strong>⋯</strong>, then <strong>Share</strong>, to send the link to colleagues.
+              They'll need to sign in to FABA to open it.
+            </p>
+            <h2>Do it again</h2>
+            <p>
+              Once one of your activities is over or cancelled, open it and tap
+              <strong>Post again</strong>. FABA fills in everything but the date and time.
+            </p>
+          </div>
+          <div>
+            <h2>Change the picture later</h2>
+            <ol class="steps">
+              <li>Open your activity and scroll to <strong>Cover picture</strong>.</li>
+              <li>Choose a file, describe it, and tap <strong>Save picture</strong>.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="phones below">
+          <figure class="phone">
+            <img src="screens/cover.jpg" alt="An activity with a picture" />
+            <figcaption>An activity with a picture, as its host sees it</figcaption>
+          </figure>
+          <figure class="phone">
+            <img src="screens/organizer-activity.jpg" alt="Who's going, as the host sees it" />
+            <figcaption>Who's going, with Manage attendees</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>7 · Posting an activity</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 8. Hosting -->
+    <section class="page" id="host">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">8</span>
+          <h1>Hosting</h1>
+          <p>Keep your activity up to date. FABA tells everyone going for you.</p>
+        </div>
+        <div class="split">
+          <div>
+            <h2 style="margin-top: 0">Edit an activity</h2>
+            <ol class="steps">
+              <li>Open your activity and tap <strong>Edit</strong> at the bottom.</li>
+              <li>Change what you need.</li>
+              <li>Tap <strong>Save changes</strong>.</li>
+            </ol>
+            <ul>
+              <li>
+                Changed the <strong>time or place</strong>? Everyone going gets an alert with the
+                old and new.
+              </li>
+              <li>Once it has started, only the details can change.</li>
+              <li>
+                For a repeating activity, choose <strong>Just this date</strong> or
+                <strong>This and future dates</strong>.
+              </li>
+            </ul>
+            <h2>Cancel an activity</h2>
+            <ol class="steps">
+              <li>
+                Tap <strong>Edit</strong>, then <strong>Cancel activity</strong> at the bottom.
+              </li>
+              <li>Add a short reason if you like, and confirm.</li>
+            </ol>
+            <p>
+              Everyone going is told. The activity stays, marked Cancelled, so nobody turns up
+              confused. Changed your mind? <strong>Restore</strong> brings it back, until its start
+              time. For a repeating activity, you can cancel just one date.
+            </p>
+          </div>
+          <figure class="phone">
+            <img src="screens/edit-activity.jpg" alt="Edit activity" />
+            <figcaption>The bottom of Edit, with Cancel activity</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>8 · Hosting</span><span class="num"></span></footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">8</span>
+          <h1>Hosting: updates and attendees</h1>
+        </div>
+        <div class="split">
+          <div>
+            <h2 style="margin-top: 0">Post an update</h2>
+            <p>Running late? Moved rooms? Tell everyone at once.</p>
+            <ol class="steps">
+              <li>Open your activity and tap <strong>Post update</strong>.</li>
+              <li>Type your message (up to 500 characters).</li>
+              <li>
+                Tap <strong>Post update</strong>. Everyone going or maybe gets it in Alerts, and it
+                shows on the activity.
+              </li>
+            </ol>
+            <p class="muted small">You can post up to 5 updates a day to an activity.</p>
+            <h2>Manage attendees</h2>
+            <p>Under <strong>Who's going</strong>, tap <strong>Manage attendees</strong> to:</p>
+            <ul>
+              <li>take someone off the list (they're told),</li>
+              <li>
+                make someone a <strong>co-organizer</strong>, who can edit and cancel with you (up
+                to 3),
+              </li>
+              <li>tap <strong>Export CSV</strong> for a list of names, for a spreadsheet.</li>
+            </ul>
+            <div class="box host">
+              <span class="label">Hosting tips</span>
+              <ul>
+                <li>Cancel rather than not show up. FABA tells everyone for you.</li>
+                <li>Answer questions in the comments.</li>
+                <li>Put exact addresses in "Details for attendees only".</li>
+              </ul>
+            </div>
+          </div>
+          <figure class="phone">
+            <img src="screens/post-update.jpg" alt="Post an update" />
+            <figcaption>Posting an update to everyone going</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>8 · Hosting</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 9. Groups -->
+    <section class="page" id="groups">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">9</span>
+          <h1>Groups</h1>
+          <p>For people who meet again and again, such as a running club or a book club.</p>
+        </div>
+        <div class="two-col">
+          <div>
+            <h2 style="margin-top: 0">Find and join a group</h2>
+            <ol class="steps">
+              <li>Tap <strong>Discover</strong>, then the <strong>Groups</strong> tab.</li>
+              <li>Tap a group to open it.</li>
+              <li>
+                Tap <strong>Join</strong>. If the group's organizers approve new members, the button
+                says <strong>Request to join</strong>, and you get an alert when you're in.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h2 style="margin-top: 0">As a member</h2>
+            <p>
+              You see the group's members, its activities (including any for members only) under
+              <strong>Coming up</strong>, and its <strong>Updates</strong>: news from its
+              organizers, which also come to your Alerts.
+            </p>
+            <p>
+              <strong>Following</strong> means you hear about its new activities. Tap it to stop. To
+              leave, tap <strong>Leave group</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="phones below" style="gap: 0.2in">
+          <figure class="phone three">
+            <img src="screens/groups.jpg" alt="Groups" />
+            <figcaption>Discover → Groups</figcaption>
+          </figure>
+          <figure class="phone three">
+            <img src="screens/group.jpg" alt="A group's page" />
+            <figcaption>A group you've joined</figcaption>
+          </figure>
+          <figure class="phone three">
+            <img src="screens/group-updates.jpg" alt="Members and updates" />
+            <figcaption>Members, then the group's updates</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>9 · Groups</span><span class="num"></span></footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">9</span>
+          <h1>Groups: start and run your own</h1>
+        </div>
+        <div class="two-col">
+          <div>
+            <h2 style="margin-top: 0">Start a group</h2>
+            <ol class="steps">
+              <li>Tap <strong>Discover</strong>, then <strong>Groups</strong>.</li>
+              <li>Tap <strong>Start a group</strong>.</li>
+              <li>Fill in <strong>What's it called?</strong> and choose a category.</li>
+              <li>Say what you do together (optional).</li>
+              <li>
+                Under <strong>Who can join?</strong> choose <strong>Anyone, in one tap</strong> or
+                <strong>People you approve</strong>.
+              </li>
+              <li>Tap <strong>Start group</strong>. You're its owner.</li>
+            </ol>
+          </div>
+          <div>
+            <h2 style="margin-top: 0">Run your group</h2>
+            <p>The owner and the group's organizers see extra buttons on its page:</p>
+            <dl class="terms">
+              <dt>Post an activity</dt>
+              <dd>For the group; you choose if only members can see it.</dd>
+              <dt>Post update</dt>
+              <dd>News to every member's Alerts (up to 3 a day).</dd>
+              <dt>Manage members</dt>
+              <dd>
+                Approve requests, make someone an organizer, remove someone, or hand the group to a
+                new owner.
+              </dd>
+              <dt>Change the banner</dt>
+              <dd>A picture across the top of the group.</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="phones below">
+          <figure class="phone three">
+            <img src="screens/new-group.jpg" alt="Start a group" />
+            <figcaption>Start a group</figcaption>
+          </figure>
+          <figure class="phone three">
+            <img src="screens/group-organizer.jpg" alt="A group as its owner sees it" />
+            <figcaption>A group as its owner sees it</figcaption>
+          </figure>
+          <div class="box host" style="align-self: center; max-width: 2.2in">
+            <span class="label">For group owners</span>
+            <p>
+              Want to step back? Use <strong>Manage members</strong> to hand the group on to another
+              member. You stay on as an organizer, and can leave afterwards.
+            </p>
+          </div>
+        </div>
+      </div>
+      <footer class="folio"><span>9 · Groups</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 10. Alerts -->
+    <section class="page" id="alerts">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">10</span>
+          <h1>Alerts and unread counts</h1>
+          <p>FABA's notifications, all in one place.</p>
+        </div>
+        <div class="split">
+          <div>
+            <p>
+              The red number on <strong>Alerts</strong> in the bottom bar is how many alerts you
+              haven't read. While FABA is open it updates by itself about once a minute.
+            </p>
+            <h2>What FABA tells you about</h2>
+            <ul>
+              <li>
+                an activity you're going to changes time or place, is cancelled, or is back on,
+              </li>
+              <li>an update from a host or a group,</li>
+              <li>a reminder before an activity you're going to,</li>
+              <li>a spot opened and you're going now, or you were taken off a list,</li>
+              <li>new people going to something you host,</li>
+              <li>group news: you're in, someone asked to join, or a group is yours now,</li>
+              <li>new activities in a category or group you follow,</li>
+              <li>announcements from the FABA board.</li>
+            </ul>
+            <div class="box">
+              <span class="label">When reminders come</span>
+              <p>
+                For an activity that starts before 1 PM: at 7 AM that day (or 2 hours before, if it
+                starts by 7 AM). For one at 1 PM or later: 2 hours before.
+              </p>
+            </div>
+            <h2>Using Alerts</h2>
+            <ul>
+              <li>New alerts are at the top, under <strong>New</strong>, on light blue.</li>
+              <li>Tap an alert to open its activity or group. It's then marked as read.</li>
+              <li>
+                <strong>Mark all read</strong> clears the red number. The <strong>Unread</strong>
+                tab shows only new ones.
+              </li>
+              <li>
+                <strong>×</strong> removes one alert. <strong>Clear</strong>, beside Earlier,
+                removes every alert you've read.
+              </li>
+              <li>Alerts are kept for 90 days.</li>
+            </ul>
+          </div>
+          <figure class="phone">
+            <img src="screens/alerts.jpg" alt="Alerts" />
+            <figcaption>Two new alerts, and earlier ones</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio">
+        <span>10 · Alerts and unread counts</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">10</span>
+          <h1>Alerts: choose what you hear about</h1>
+        </div>
+        <div class="split">
+          <div>
+            <ol class="steps">
+              <li>Tap <strong>Me</strong>, then <strong>Notifications</strong>.</li>
+              <li>
+                Under <strong>Tell me about</strong>, untick anything you don't want, such as
+                <strong>New people going</strong>.
+              </li>
+              <li>Tap <strong>Save</strong>.</li>
+            </ol>
+            <p>Cancellations always come, so you never turn up to something that's off.</p>
+            <h2>Quiet one activity</h2>
+            <p>
+              On the activity, tap <strong>⋯</strong>, then <strong>Mute updates</strong>. You won't
+              get its changes, updates or reminders, but you'll still hear if it's cancelled.
+            </p>
+            <div class="box note">
+              <span class="label">Good to know</span>
+              <p>
+                FABA doesn't send email or text messages. Everything is in Alerts. You can also have
+                urgent alerts pushed to your phone, like a text from an app (section 12).
+              </p>
+            </div>
+          </div>
+          <figure class="phone">
+            <img src="screens/settings-notifications.jpg" alt="Me → Notifications" />
+            <figcaption>Me → Notifications</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio">
+        <span>10 · Alerts and unread counts</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <!-- 11. Me -->
+    <section class="page" id="me">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">11</span>
+          <h1>Me: your profile and settings</h1>
+          <p>Tap Me in the bottom bar.</p>
+        </div>
+        <p>
+          At the top is your profile: your photo, name, department, short bio and interests.
+          <strong>See my profile</strong> shows it the way other members do, with the activities
+          you're hosting.
+        </p>
+        <h2>Edit your profile</h2>
+        <div class="two-col">
+          <ol class="steps">
+            <li>Tap <strong>Me</strong>, then <strong>Edit profile</strong>.</li>
+            <li>
+              <strong>Photo:</strong> tap <strong>Add a photo</strong> to upload one, or use your
+              Google photo or your initials.
+            </li>
+            <li>
+              Fill in what you'd like: <strong>Display name</strong>, <strong>Department</strong>,
+              <strong>Short bio</strong> and <strong>Interests</strong>.
+            </li>
+          </ol>
+          <ol class="steps" style="counter-reset: step 3">
+            <li>
+              <strong>Faculty type</strong> (optional): full-time or part-time. It's only counted in
+              anonymous totals, and never shown to anyone.
+            </li>
+            <li>
+              <strong>Email:</strong> tick <strong>Show my email on my profile</strong> if you'd
+              like members to see it. It's off unless you turn it on. Moderators can always see it.
+            </li>
+            <li>Tap <strong>Save changes</strong>.</li>
+          </ol>
+        </div>
+        <div class="phones below">
+          <figure class="phone">
+            <img src="screens/me.jpg" alt="Me" />
+            <figcaption>Me</figcaption>
+          </figure>
+          <figure class="phone">
+            <img src="screens/edit-profile.jpg" alt="Edit profile" />
+            <figcaption>Edit profile</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>11 · Me</span><span class="num"></span></footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">11</span>
+          <h1>Me: settings</h1>
+        </div>
+        <div class="split">
+          <div>
+            <dl class="terms">
+              <dt>Notifications</dt>
+              <dd>What FABA tells you about, and push (sections 10 and 12).</dd>
+              <dt>Theme</dt>
+              <dd>
+                <strong>Match device</strong>, <strong>Light</strong> or <strong>Dark</strong>.
+              </dd>
+              <dt>Home screen</dt>
+              <dd>How to put FABA on your phone (section 12).</dd>
+              <dt>Sign out</dt>
+              <dd>Signs you out on this phone or computer.</dd>
+              <dt>Delete account</dt>
+              <dd>At the very bottom (section 14).</dd>
+            </dl>
+            <h2>Calendar feed</h2>
+            <p>
+              See every activity you're going to in Google Calendar, Apple Calendar or Outlook, kept
+              up to date by itself.
+            </p>
+            <ol class="steps">
+              <li>
+                On Me, under <strong>Calendar feed</strong>, tap <strong>Get calendar link</strong>.
+              </li>
+              <li>Copy the link straight away: it's shown only once.</li>
+              <li>
+                In your calendar app, add a calendar "from URL" or "by subscription", and paste the
+                link.
+              </li>
+            </ol>
+            <div class="box note">
+              <span class="label">Keep the link private</span>
+              <p>
+                Anyone with it can see your plans. If it gets out, tap <strong>Reset link</strong>:
+                the old link stops working, and you get a new one.
+              </p>
+            </div>
+          </div>
+          <figure class="phone">
+            <img src="screens/me-more.jpg" alt="Theme, calendar feed and home screen" />
+            <figcaption>Further down Me</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>11 · Me</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 12. Home screen -->
+    <section class="page" id="home-screen">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">12</span>
+          <h1>FABA on your home screen</h1>
+          <p>Open FABA from its own icon, like an app. No app store needed.</p>
+        </div>
+        <p>
+          FABA is a website, but your phone can keep it on the home screen. It then opens full
+          screen, in its own window, with the FABA icon. On an iPhone, it's also the only way to get
+          push notifications.
+        </p>
+        <h2>iPhone and iPad (Safari)</h2>
+        <div class="split">
+          <ol class="steps">
+            <li>Open <strong>tofaba.org</strong> in <strong>Safari</strong>.</li>
+            <li>
+              Tap the <strong>menu button</strong> in the address bar (<kbd>≡</kbd> on iOS 27, or
+              <kbd>⋯</kbd> on iOS 26), then <strong>Share</strong>. If your Safari tabs are at the
+              top or bottom, tap the <strong>Share</strong> button instead.
+            </li>
+            <li>
+              Tap <strong>Add to Home Screen</strong>. Don't see it? Tap
+              <strong>View More</strong> (<kbd>⌄</kbd>) first, or scroll down the list.
+            </li>
+            <li>Make sure <strong>Open as Web App</strong> is on.</li>
+            <li>Tap <strong>Add</strong>. The FABA icon is on your Home Screen.</li>
+          </ol>
+          <img
+            class="app-icon"
+            src="../../public/favicon/apple-touch-icon.png"
+            alt="The FABA icon"
+          />
+        </div>
+        <div class="phones" style="margin-top: 0.08in; gap: 0.16in">
+          <figure class="phone ios" style="width: 2.1in">
+            <img src="screens/ios-menu.jpg" alt="Safari's menu with Share" />
+            <figcaption>Step 2: the menu, then Share</figcaption>
+          </figure>
+          <figure class="phone ios" style="width: 2.1in">
+            <img src="screens/ios-share.jpg" alt="The share sheet" />
+            <figcaption>Step 3: View More, then Add to Home Screen</figcaption>
+          </figure>
+          <figure class="phone ios" style="width: 2.1in">
+            <img src="screens/ios-add.jpg" alt="Add to Home Screen" />
+            <figcaption>Steps 4 and 5: Open as Web App, then Add</figcaption>
+          </figure>
+        </div>
+        <p class="muted small" style="margin-top: 0.12in; text-align: center">
+          These pictures come from a test copy of FABA, so they say "localhost" where your phone
+          will say tofaba.org.
+        </p>
+      </div>
+      <footer class="folio">
+        <span>12 · FABA on your home screen</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">12</span>
+          <h1>Home screen: Android, and what changes</h1>
+        </div>
+        <div class="split">
+          <div>
+            <h2 style="margin-top: 0">Android (Chrome)</h2>
+            <ol class="steps">
+              <li>Open <strong>tofaba.org</strong> in <strong>Chrome</strong>.</li>
+              <li>Tap <kbd>⋮</kbd> (<strong>More</strong>), at the right of the address bar.</li>
+              <li>
+                Tap <strong>Install and create shortcut</strong>, then <strong>Install</strong>. On
+                some phones it's called <strong>Add to Home screen</strong> or
+                <strong>Install app</strong>.
+              </li>
+              <li>Follow the steps on the screen. The FABA icon is on your home screen.</li>
+            </ol>
+            <p class="small muted">
+              FABA has these steps too: tap <strong>Me</strong>, then <strong>On iPhone</strong> or
+              <strong>On Android</strong> under "Add FABA to your home screen".
+            </p>
+            <h2>What changes</h2>
+            <ul>
+              <li>
+                <strong>Its own icon and window.</strong> FABA opens full screen, without the
+                browser's address bar and tabs.
+              </li>
+              <li>
+                <strong>The same FABA.</strong> Same account, activities and settings, and always
+                the latest version: nothing to update.
+              </li>
+              <li>
+                <strong>Push notifications on iPhone.</strong> An iPhone or iPad can show FABA's
+                notifications only when FABA is opened from the Home Screen (next page). Android
+                phones and computers can get them in the browser too.
+              </li>
+              <li>
+                <strong>Sign in once more on iPhone.</strong> The first time you open FABA from the
+                icon, sign in with Google again. The icon keeps its own sign-in, apart from Safari.
+              </li>
+              <li>
+                <strong>If you lose signal,</strong> FABA says "You're offline" and keeps what you
+                typed. Buttons that send wait until you're back. FABA doesn't store your pages on
+                the phone, so you need a connection to see activities.
+              </li>
+              <li>
+                The red number stays on <strong>Alerts</strong> inside FABA. It doesn't show on the
+                icon.
+              </li>
+            </ul>
+          </div>
+          <div class="phones" style="flex-direction: column; gap: 0.15in">
+            <figure class="phone ios" style="width: 2.1in">
+              <img src="screens/ios-home.jpg" alt="The FABA icon on a Home Screen" />
+              <figcaption>FABA on an iPhone Home Screen</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+      <footer class="folio">
+        <span>12 · FABA on your home screen</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <section class="page">
+      <div class="body">
+        <div class="sec-head cont">
+          <span class="n">12</span>
+          <h1>Home screen: push notifications</h1>
+        </div>
+        <div class="split">
+          <div>
+            <p>
+              Push puts urgent alerts on your phone's lock screen, even when FABA is closed. Turn it
+              on for each phone or computer you use.
+            </p>
+            <ol class="steps">
+              <li>
+                Open FABA. <strong>On iPhone or iPad, open it from the Home Screen icon.</strong>
+              </li>
+              <li>Tap <strong>Me</strong>, then <strong>Notifications</strong>.</li>
+              <li>
+                Under <strong>Push to your phone</strong>, tap
+                <strong>Turn on for this device</strong>.
+              </li>
+              <li>When your phone asks, tap <strong>Allow</strong>.</li>
+              <li>
+                Under <strong>Push to my devices</strong>, choose which kinds push, and tap
+                <strong>Save push settings</strong>.
+              </li>
+            </ol>
+            <h3>What pushes at first</h3>
+            <p>
+              Only urgent changes to your plans: a new time or place, a cancellation, back on,
+              reminders, a spot opened for you, and being taken off a list. Turn on more under
+              <strong>Push to my devices</strong>. Everything is still in Alerts.
+            </p>
+            <ul>
+              <li>Tap a push to open it in FABA. It's then marked as read.</li>
+              <li>
+                An update from a host or group only says there's an update, so its words don't show
+                on your lock screen.
+              </li>
+              <li>A kind you've turned off in Alerts doesn't push either.</li>
+            </ul>
+            <h3>Turning it off</h3>
+            <p>
+              Tap <strong>Turn off for this device</strong>, or turn off FABA's notifications in
+              your phone's Settings.
+            </p>
+            <div class="box note">
+              <span class="label">"Notifications are blocked for FABA"?</span>
+              <p>
+                You said no when your phone asked. Allow notifications for FABA in your phone's
+                Settings (on iPhone: <strong>Settings → Notifications → FABA</strong>), then try
+                again. On iPhone, if it says to add FABA to your Home Screen first, open FABA from
+                its icon.
+              </p>
+            </div>
+          </div>
+          <figure class="phone">
+            <img src="screens/settings-push.jpg" alt="Push to your phone" />
+            <figcaption>Me → Notifications → Push to your phone</figcaption>
+          </figure>
+        </div>
+        <h3>Removing the icon</h3>
+        <p>
+          <strong>iPhone:</strong> touch and hold the FABA icon, tap
+          <strong>Delete Bookmark</strong> (on some iPhones, <strong>Remove App</strong>), and
+          confirm. <strong>Android:</strong> open <strong>Settings → Apps</strong>, tap
+          <strong>FABA</strong>, then <strong>Uninstall</strong>. Your FABA account stays as it is.
+        </p>
+      </div>
+      <footer class="folio">
+        <span>12 · FABA on your home screen</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <!-- 13. Reporting -->
+    <section class="page" id="report">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">13</span>
+          <h1>Reporting a problem</h1>
+          <p>Tell the FABA board's moderators when something isn't right.</p>
+        </div>
+        <div class="split">
+          <div>
+            <p>FABA's community guidelines are short:</p>
+            <ul>
+              <li>Be kind. Treat everyone the way you'd treat a colleague you like.</li>
+              <li>Keep it social: no selling, advertising or campaigning.</li>
+              <li>Look out for each other, and keep your plans up to date.</li>
+            </ul>
+            <p>
+              You can report an activity, a comment, an update, a picture, a group or a member's
+              profile.
+            </p>
+            <ol class="steps">
+              <li>
+                Find <strong>Report</strong>: in the <strong>⋯</strong> menu at the top of an
+                activity, group or profile, or beside a comment, update or picture.
+              </li>
+              <li>
+                Choose why: <strong>Inappropriate</strong>, <strong>Spam / commercial</strong>,
+                <strong>Unsafe</strong> or <strong>Other</strong>.
+              </li>
+              <li>Add a note if it helps the moderators understand (optional).</li>
+              <li>Tap <strong>Send report</strong>.</li>
+            </ol>
+            <ul>
+              <li>Only moderators see who sent a report.</li>
+              <li>A moderator reviews it, and can hide what you reported.</li>
+            </ul>
+            <div class="box" style="border-color: #b42318; background: #fef3f2">
+              <span class="label" style="color: #b42318">In an emergency</span>
+              <p>
+                Call <strong>911</strong>, or BYU-Idaho Campus Security on campus. For an urgent
+                safety concern about a member or an activity, contact the FABA board directly.
+              </p>
+            </div>
+          </div>
+          <figure class="phone">
+            <img src="screens/report.jpg" alt="Report this activity" />
+            <figcaption>Reporting an activity</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio"><span>13 · Reporting a problem</span><span class="num"></span></footer>
+    </section>
+
+    <!-- 14. Deleting -->
+    <section class="page" id="delete">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">14</span>
+          <h1>Deleting your account</h1>
+          <p>Leave FABA for good. This can't be undone.</p>
+        </div>
+        <div class="split">
+          <div>
+            <ol class="steps">
+              <li>Tap <strong>Me</strong>, and scroll to the very bottom.</li>
+              <li>Tap <strong>Delete account</strong>.</li>
+              <li>Read what will happen.</li>
+              <li>Type <kbd>DELETE</kbd> in the box.</li>
+              <li>
+                Tap <strong>Delete my account</strong>. You're signed out, and see a goodbye page.
+              </li>
+            </ol>
+            <h2>What happens</h2>
+            <ul>
+              <li>
+                Upcoming activities you organize are cancelled, so the people going see they're off.
+              </li>
+              <li>Your RSVPs are removed.</li>
+              <li>Your profile, your email and your other details are deleted.</li>
+              <li>Past activities you organized stay, with "Former member" as the organizer.</li>
+            </ul>
+            <p>If you sign in again later, you start with a new, empty account.</p>
+            <div class="box">
+              <span class="label">Just need a break?</span>
+              <p>
+                You don't have to delete anything. Sign out, or turn off the alerts you don't want
+                under <strong>Me → Notifications</strong>. If you own a group, hand it on first with
+                <strong>Manage members</strong>.
+              </p>
+            </div>
+          </div>
+          <figure class="phone">
+            <img src="screens/delete.jpg" alt="Delete your account" />
+            <figcaption>Me → Delete account</figcaption>
+          </figure>
+        </div>
+      </div>
+      <footer class="folio">
+        <span>14 · Deleting your account</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <!-- 15. Moderators and admins -->
+    <section class="page" id="moderators">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">15</span>
+          <h1>For moderators and admins</h1>
+          <p>Board members who keep FABA friendly and safe.</p>
+        </div>
+        <div class="split">
+          <div>
+            <p>
+              <strong>Moderators</strong> are FABA board members or trusted volunteers.
+              <strong>Admins</strong> are board leaders. Everyone else is a member, and anyone can
+              be a host or group organizer by posting something.
+            </p>
+            <h2>Moderators</h2>
+            <ul>
+              <li>
+                <strong>Me</strong> shows <strong>Open reports</strong> with a count. Tap it for the
+                reports queue. New reports also arrive in Alerts.
+              </li>
+              <li>
+                For each report: <strong>Dismiss</strong> it, <strong>Hide content</strong>, or
+                <strong>Suspend member</strong>. Each asks for a reason, which is kept in the audit
+                log. The author of hidden content sees the reason.
+              </li>
+              <li>
+                Leave <strong>Moderators' notes</strong> on a report for the other moderators.
+              </li>
+              <li>
+                Unhide content, and reinstate a suspended member from their profile. A suspended
+                member sees "Your access is paused".
+              </li>
+              <li>
+                Give an activity whose host can no longer use FABA to a new host, or cancel it.
+              </li>
+              <li>
+                See the board's figures at <strong>tofaba.org/admin/board</strong>: weekly totals,
+                shown only when they count 10 or more people.
+              </li>
+            </ul>
+            <p class="small muted">
+              Moderators can't edit someone else's activity, only hide it with a reason. That keeps
+              who wrote what honest.
+            </p>
+            <h2>Admins</h2>
+            <p>
+              Everything moderators can do, plus, from <strong>Admin</strong> on the reports page:
+            </p>
+            <ul>
+              <li>rename categories and tags, or stop offering them,</li>
+              <li>make a member a moderator or an admin, with a reason,</li>
+              <li>read the audit log of every moderator's and admin's action,</li>
+              <li>
+                mark an activity they host as a <strong>Board activity</strong>, and
+                <strong>Announce to every member</strong>.
+              </li>
+            </ul>
+          </div>
+          <div class="phones" style="flex-direction: column; gap: 0.15in">
+            <figure class="phone small">
+              <img src="screens/mod.jpg" alt="The reports queue" />
+              <figcaption>The reports queue</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+      <footer class="folio">
+        <span>15 · For moderators and admins</span><span class="num"></span>
+      </footer>
+    </section>
+
+    <!-- Quick answers -->
+    <section class="page" id="help">
+      <div class="body">
+        <div class="sec-head">
+          <span class="n">?</span>
+          <h1>Quick answers</h1>
+          <p>Common questions, in a sentence or two.</p>
+        </div>
+        <div class="two-col">
+          <div>
+            <h3>I can't sign in.</h3>
+            <p>
+              Use your <strong>byui.edu</strong> Google account. Personal Gmail accounts don't work.
+              If Google picks the wrong account, tap <strong>Try a different account</strong>.
+            </p>
+            <h3>It says "Your access is paused".</h3>
+            <p>
+              A moderator paused your account. Contact the FABA board if you think it's a mistake.
+            </p>
+            <h3>Where did an activity go?</h3>
+            <p>
+              Look in <strong>Plans</strong>. If it's gone from Discover, it may have been cancelled
+              (check Alerts), or hidden by a moderator.
+            </p>
+            <h3>Can people outside FABA see my activity?</h3>
+            <p>No. Only signed-in members can. A shared link asks people to sign in first.</p>
+            <h3>Who can see my email?</h3>
+            <p>Only moderators, unless you tick <strong>Show my email on my profile</strong>.</p>
+            <h3>Can I use FABA on my computer?</h3>
+            <p>
+              Yes. Go to <strong>tofaba.org</strong> in any browser. It works the same as on a
+              phone.
+            </p>
+          </div>
+          <div>
+            <h3>I don't get notifications on my iPhone.</h3>
+            <p>
+              Add FABA to your Home Screen, open it from the icon, and turn on push under
+              <strong>Me → Notifications</strong> (section 12).
+            </p>
+            <h3>I get too many alerts.</h3>
+            <p>
+              Untick what you don't need under <strong>Me → Notifications</strong>, or mute one
+              activity with <strong>⋯ → Mute updates</strong>.
+            </p>
+            <h3>I said I'm in by mistake.</h3>
+            <p>
+              Tap <strong>Undo</strong> straight away, or tap <strong>✓ Going</strong> and choose
+              <strong>Can't make it</strong>.
+            </p>
+            <h3>Can I bring my family?</h3>
+            <p>
+              If the host welcomes guests, add them when you say you're going (section 5). Ask in
+              the comments if you're not sure.
+            </p>
+            <h3>Does FABA cost anything?</h3>
+            <p>No. Some activities have a cost, such as food or tickets, and the host says so.</p>
+            <div class="box note" style="margin-top: 0.2in">
+              <span class="label">Still stuck?</span>
+              <p>
+                Contact the Faculty Association Board. FABA's <strong>About</strong>,
+                <strong>Privacy</strong> and <strong>Guidelines</strong> pages are linked at the
+                bottom of every screen.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="folio"><span>Quick answers</span><span class="num"></span></footer>
+    </section>
+
+    <script>
+      // Page numbers, and the contents' numbers from the page each section starts on.
+      const pages = [...document.querySelectorAll('.page')];
+      pages.forEach((page, i) => {
+        const num = page.querySelector('.folio .num');
+        if (num) num.textContent = i + 1;
+      });
+      for (const link of document.querySelectorAll('[data-toc]')) {
+        const target = document.querySelector(link.getAttribute('href'));
+        link.querySelector('.pg').textContent = target
+          ? pages.indexOf(target.closest('.page')) + 1
+          : '?';
+      }
+    </script>
+  </body>
+</html>
