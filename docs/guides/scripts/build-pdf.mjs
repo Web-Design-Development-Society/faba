@@ -1,4 +1,5 @@
-// Builds docs/guides/faba-member-guide.pdf from faba-member-guide.html (docs/guides/README.md):
+// Builds public/help/faba-member-guide.pdf from faba-member-guide.html (docs/guides/README.md).
+// FABA serves it from there, linked from Help (INFO-02), so that's the only copy:
 //
 //   node docs/guides/scripts/build-pdf.mjs
 //
@@ -10,7 +11,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const GUIDE = new URL('../faba-member-guide.html', import.meta.url);
-const PDF = new URL('../faba-member-guide.pdf', import.meta.url);
+const PDF = new URL('../../../public/help/faba-member-guide.pdf', import.meta.url);
 const pictures = process.argv.includes('--pages');
 
 const browser = await chromium.launch();
@@ -66,6 +67,7 @@ if (problems.length) {
   process.exit(1);
 }
 
+mkdirSync(new URL('.', PDF), { recursive: true });
 await page.pdf({ path: PDF.pathname, preferCSSPageSize: true, printBackground: true });
 await browser.close();
 console.log(`Saved ${PDF.pathname}, ${fill.length} pages.`);

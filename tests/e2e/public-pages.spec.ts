@@ -1,9 +1,11 @@
-// About, the privacy notice, the guidelines and the disclaimers (INFO-01).
+// About, the privacy notice, the guidelines and the disclaimers (INFO-01), and Help (INFO-02).
 import { expect, expectAccessible, test } from './fixtures';
 
 const UNOFFICIAL = "It isn't an official BYU-Idaho channel.";
 
-test('visitors reach About, Privacy and the guidelines from every footer', async ({ page }) => {
+test('visitors reach About, Privacy, the guidelines and Help from every footer', async ({
+  page,
+}) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
   await expect(footer).toContainText(UNOFFICIAL);
@@ -12,6 +14,7 @@ test('visitors reach About, Privacy and the guidelines from every footer', async
     ['About', '/about', 'About FABA'],
     ['Privacy', '/privacy', 'Privacy notice'],
     ['Guidelines', '/guidelines', 'Community guidelines'],
+    ['Help', '/help', 'Help'],
   ]) {
     await footer.getByRole('link', { name: link }).click();
     await expect(page).toHaveURL(path);
@@ -19,6 +22,44 @@ test('visitors reach About, Privacy and the guidelines from every footer', async
     await expect(footer).toContainText(UNOFFICIAL);
     await expectAccessible(page);
   }
+});
+
+test('Help is the last footer link, signed out and signed in', async ({ page, signInAs }) => {
+  const links = ['About', 'Privacy', 'Guidelines', 'Help'];
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link')).toHaveText(links);
+  await expect(footer.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
+
+  await signInAs('member');
+  await page.goto('/discover');
+  await expect(footer.getByRole('link')).toHaveText(links);
+  await expect(footer.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
+});
+
+test('signed out, Help has the member guide and an address to write to', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/help');
+  // No sign-in redirect.
+  await expect(page).toHaveURL('/help');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Help');
+
+  // The guide says it's a PDF and how big it is, and opens in a new tab, over FABA.
+  const guide = page.getByRole('link', { name: /^FABA member guide \(PDF, \d+ MB\)$/ });
+  await expect(guide).toHaveAttribute('href', '/help/faba-member-guide.pdf');
+  await expect(guide).toHaveAttribute('target', '_blank');
+  const pdf = await request.get('/help/faba-member-guide.pdf');
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()['content-type']).toBe('application/pdf');
+
+  // The address is shown, so it can be copied, and its link starts an email about FABA.
+  await expect(page.getByRole('link', { name: 'alveyz@byui.edu' })).toHaveAttribute(
+    'href',
+    'mailto:alveyz@byui.edu?subject=FABA%20help'
+  );
+  await expectAccessible(page);
 });
 
 test('the guidelines say who to contact, and carry the participation disclaimer', async ({

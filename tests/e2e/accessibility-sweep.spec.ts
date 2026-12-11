@@ -21,7 +21,7 @@ test('signed-out pages pass in both themes', async ({ page }) => {
   const found: string[] = [];
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    for (const path of ['/', '/about', '/privacy', '/guidelines', '/auth/login']) {
+    for (const path of ['/', '/about', '/privacy', '/guidelines', '/help', '/auth/login']) {
       await page.goto(path);
       for (const p of await problems(page)) found.push(`${scheme} ${path}: ${p}`);
     }

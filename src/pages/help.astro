@@ -1,0 +1,33 @@
+---
+// Help (INFO-02): the member guide, and an address to write to when it doesn't answer the question.
+// Public, since someone who can't sign in needs it most, and prerendered (ADR-001).
+import Layout from '../layouts/Layout.astro';
+import { HELP_EMAIL, MEMBER_GUIDE } from '../lib/contact';
+
+export const prerender = true;
+
+const mailto = `mailto:${HELP_EMAIL}?subject=${encodeURIComponent('FABA help')}`;
+---
+
+<Layout title="Help">
+  <h1>Help</h1>
+  <p>
+    Stuck on something in FABA? The member guide shows how it all works, step by step, with
+    pictures. If it doesn't answer your question, send an email.
+  </p>
+  <h2>The member guide</h2>
+  <p>
+    {/* A new tab, so FABA stays open underneath, even when it's on the home screen (UI-31). */}
+    <a href={MEMBER_GUIDE.href} target="_blank" rel="noopener">
+      FABA member guide (PDF, {MEMBER_GUIDE.size})
+    </a>
+  </p>
+  <p>
+    It covers signing in, finding and posting activities, RSVPs, comments, groups, alerts, your
+    settings, putting FABA on your phone's home screen, and reporting. It opens in a new tab.
+  </p>
+  <h2>Email for more help</h2>
+  <p>
+    If the guide doesn't answer your question, write to <a href={mailto}>{HELP_EMAIL}</a>.
+  </p>
+</Layout>
