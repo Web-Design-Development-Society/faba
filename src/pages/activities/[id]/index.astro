@@ -433,7 +433,7 @@ const email = activity
         </p>
       )}
       {activity.cover && !activity.cover.hidden_at && (
-        <CoverPicture image={activity.cover} viewer={user.id} shape="cover" />
+        <CoverPicture image={activity.cover} viewer={user.id} />
       )}
       {activity.cover?.hidden_at && (
         <p class="hidden">
