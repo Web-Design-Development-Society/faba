@@ -189,6 +189,12 @@ const theme = Astro.isPrerendered ? 'device' : themeFrom(Astro.cookies.get(THEME
     outline-offset: 2px;
   }
 
+  /* What has the hidden attribute stays hidden, even where a style below gives it a display, such
+     as an outlined button's inline-flex. Scripts show and hide things by setting hidden. */
+  [hidden] {
+    display: none !important;
+  }
+
   /* The skip link is hidden until it has focus, then it appears at the top left. */
   .skip {
     position: absolute;
