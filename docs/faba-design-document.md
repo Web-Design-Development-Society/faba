@@ -2856,7 +2856,7 @@ Estimated and prioritized at the end of Phase 0 (FND-02). Build in this order: e
 - **Acceptance criteria:**
   - **A card under Calendar feed on Me,** headed **Add FABA to your home screen**. It says, in a sentence or two, that FABA then opens from an icon like an app, and that on an iPhone that's also how it can send push notifications (NOTIF-20).
   - **Two buttons, On iPhone and On Android,** each opening a sheet of numbered steps, in FABA's own words:
-    - **iPhone, in Safari:** open FABA, tap ⋯ then **Share** (or the **Share** button, when the tabs are at the bottom or top), tap **Add to Home Screen** (or add it with **Edit Actions** if it's missing), turn on **Open as Web App**, then tap **Add**.
+    - **iPhone, in Safari:** open FABA, tap the menu button in the address bar (≡ on iOS 27, ⋯ on iOS 26) then **Share** (or the **Share** button, when the tabs are at the bottom or top), tap **Add to Home Screen** (tapping **View More** or scrolling down first if it isn't showing, or adding it with **Edit Actions** if it's missing), make sure **Open as Web App** is on, then tap **Add**.
     - **Android, in Chrome:** open FABA, tap ⋮ (**More**), tap **Install and create shortcut**, then **Install**, and follow the steps on the screen.
     - Each sheet ends with a link to the phone maker's own page: Apple's or Google's.
   - **It hides itself once FABA is opened from the home screen,** since there's nothing left to do.
